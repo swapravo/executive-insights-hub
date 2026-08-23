@@ -4,30 +4,40 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Legend,
   Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { Coins, Megaphone, Target, Users } from "lucide-react";
+import { Coins, Megaphone, Target, Users, TrendingUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { MetricCard, Panel, Reveal } from "./primitives";
 import { chartTooltip } from "./chart-theme";
 import type { DashboardData } from "@/lib/dashboard-data";
 
+const PRODUCT_COLORS = [
+  "var(--neon)",
+  "var(--cyan)",
+  "var(--violet)",
+  "var(--amber)",
+];
+
 export function CfoView({ data }: { data: DashboardData["cfo"] }) {
   return (
     <div className="space-y-5">
+      {/* ── Metric Cards ── */}
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         <Reveal delay={0}>
           <MetricCard
-            label="Average Unit Cost"
+            label="Avg Unit Cost"
             value={data.avgUnitCost}
             delta={data.avgUnitCostDelta}
             invertDelta
-            deltaLabel="landed cost per unit"
+            deltaLabel="blended across products"
             icon={Coins}
             tone="amber"
           />
@@ -44,10 +54,10 @@ export function CfoView({ data }: { data: DashboardData["cfo"] }) {
         </Reveal>
         <Reveal delay={140}>
           <MetricCard
-            label="Return on Ad Spend"
+            label="Sales / Ad Spend (ROAS)"
             value={`${data.roas}x`}
             delta={6.4}
-            deltaLabel="sales ÷ ad spend"
+            deltaLabel="revenue ÷ ad spend"
             icon={Target}
             tone="neon"
           />
@@ -58,20 +68,67 @@ export function CfoView({ data }: { data: DashboardData["cfo"] }) {
             value={data.userBase}
             unit="buyers"
             delta={data.userGrowth}
-            deltaLabel="active in period"
+            deltaLabel="new buyers this period"
             icon={Users}
             tone="cyan"
           />
         </Reveal>
       </div>
 
-      <Reveal delay={250}>
+      {/* ── Unit Cost per product ── */}
+      <Reveal delay={240}>
         <Panel
-          title="Revenue growth trendline"
-          subtitle="Month-over-month revenue against plan"
+          title="Unit Cost by product"
+          subtitle="Average landed cost per unit — sourced from CSV Unit Cost column"
+          action={<Badge className="bg-amber/15 text-amber">Varies ±5% day-to-day</Badge>}
+        >
+          <div className="h-[240px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data.unitCostByProduct} barSize={40}>
+                <CartesianGrid stroke="var(--border)" vertical={false} />
+                <XAxis
+                  dataKey="name"
+                  stroke="var(--muted-foreground)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  stroke="var(--muted-foreground)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(v: number) => `₹${v.toFixed(0)}`}
+                />
+                <Tooltip
+                  {...chartTooltip}
+                  cursor={{ fill: "var(--surface-2)", opacity: 0.5 }}
+                  formatter={(v: number, name: string) => [
+                    `₹${v.toFixed(2)}`,
+                    name === "cost" ? "Unit Cost" : "Selling Price",
+                  ]}
+                />
+                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+                <Bar dataKey="cost" name="Unit Cost" radius={[6, 6, 2, 2]} animationDuration={900}>
+                  {data.unitCostByProduct.map((_, i) => (
+                    <Cell key={i} fill={PRODUCT_COLORS[i % PRODUCT_COLORS.length]} />
+                  ))}
+                </Bar>
+                <Bar dataKey="price" name="Selling Price" radius={[6, 6, 2, 2]} fill="var(--border)" animationDuration={1100} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Panel>
+      </Reveal>
+
+      {/* ── Revenue Growth + Ad Spend ── */}
+      <Reveal delay={290}>
+        <Panel
+          title="Revenue Growth trendline"
+          subtitle="Month-over-month actual revenue vs target"
           action={<Badge className="bg-neon/15 text-neon">Plan attainment 103%</Badge>}
         >
-          <div className="h-[330px]">
+          <div className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data.monthly}>
                 <defs>
@@ -81,17 +138,23 @@ export function CfoView({ data }: { data: DashboardData["cfo"] }) {
                   </linearGradient>
                 </defs>
                 <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="month" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} />
+                <XAxis
+                  dataKey="month"
+                  stroke="var(--muted-foreground)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
                 <YAxis
                   stroke="var(--muted-foreground)"
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(v: number) => `₹${(v / 10_000_000).toFixed(1)}Cr`}
+                  tickFormatter={(v: number) => `₹${(v / 100_000).toFixed(0)}L`}
                 />
                 <Tooltip
                   {...chartTooltip}
-                  formatter={(v: number) => `₹${(v / 10_000_000).toFixed(2)}Cr`}
+                  formatter={(v: number) => `₹${(v / 100_000).toFixed(2)}L`}
                 />
                 <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
                 <Area
@@ -119,75 +182,108 @@ export function CfoView({ data }: { data: DashboardData["cfo"] }) {
         </Panel>
       </Reveal>
 
+      {/* ── Ad Spend vs Sales + User Base Growth ── */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <Reveal delay={300}>
-          <Panel title="Ad Spend vs Sales" subtitle="By category, current period" className="h-full">
-            <div className="h-[300px]">
+        <Reveal delay={340}>
+          <Panel
+            title="Ad Spend vs Sales"
+            subtitle="By product category — current filter period"
+            className="h-full"
+          >
+            <div className="h-[280px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.adVsSales} barGap={4}>
                   <CartesianGrid stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="name" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} />
+                  <XAxis
+                    dataKey="name"
+                    stroke="var(--muted-foreground)"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                  />
                   <YAxis
                     stroke="var(--muted-foreground)"
                     fontSize={11}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(v: number) => `₹${(v / 10_000_000).toFixed(1)}Cr`}
+                    tickFormatter={(v: number) => `₹${(v / 100_000).toFixed(1)}L`}
                   />
                   <Tooltip
                     {...chartTooltip}
                     cursor={{ fill: "var(--surface-2)", opacity: 0.5 }}
-                    formatter={(v: number) => `₹${(v / 10_000_000).toFixed(2)}Cr`}
+                    formatter={(v: number) => `₹${(v / 100_000).toFixed(2)}L`}
                   />
                   <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
-                  <Bar dataKey="adSpend" name="Ad spend" fill="var(--violet)" radius={[6, 6, 2, 2]} animationDuration={900} />
-                  <Bar dataKey="sales" name="Sales" fill="var(--neon)" radius={[6, 6, 2, 2]} animationDuration={1200} />
+                  <Bar
+                    dataKey="adSpend"
+                    name="Ad Spend"
+                    fill="var(--violet)"
+                    radius={[6, 6, 2, 2]}
+                    animationDuration={900}
+                  />
+                  <Bar
+                    dataKey="sales"
+                    name="Sales"
+                    fill="var(--neon)"
+                    radius={[6, 6, 2, 2]}
+                    animationDuration={1200}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </Panel>
         </Reveal>
 
-        <Reveal delay={340}>
-          <Panel title="Efficiency ledger" subtitle="Monthly ROAS and buyer acquisition" className="h-full">
-            <div className="max-h-[300px] overflow-y-auto pr-1">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-surface/95 text-left text-xs uppercase tracking-[0.12em] text-muted-foreground backdrop-blur">
-                  <tr>
-                    <th className="py-2 font-medium">Month</th>
-                    <th className="py-2 text-right font-medium">Ad spend</th>
-                    <th className="py-2 text-right font-medium">Sales</th>
-                    <th className="py-2 text-right font-medium">ROAS</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.monthly.map((m) => {
-                    const roas = m.sales / m.adSpend;
-                    return (
-                      <tr key={m.month} className="border-t border-border transition-colors hover:bg-surface-2/70">
-                        <td className="py-2.5 font-medium">{m.month}</td>
-                        <td className="py-2.5 text-right tabular-nums text-muted-foreground">
-                          ₹{(m.adSpend / 100000).toFixed(1)}L
-                        </td>
-                        <td className="py-2.5 text-right tabular-nums">
-                          ₹{(m.sales / 10_000_000).toFixed(2)}Cr
-                        </td>
-                        <td className="py-2.5 text-right">
-                          <span
-                            className={
-                              roas >= 11
-                                ? "rounded-full bg-neon/15 px-2 py-0.5 text-xs font-semibold tabular-nums text-neon"
-                                : "rounded-full bg-amber/15 px-2 py-0.5 text-xs font-semibold tabular-nums text-amber"
-                            }
-                          >
-                            {roas.toFixed(1)}x
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+        <Reveal delay={380}>
+          <Panel
+            title="User Base Growth"
+            subtitle="Monthly new buyer acquisitions across all cities"
+            action={
+              <Badge className="gap-1 bg-cyan/15 text-cyan">
+                <TrendingUp className="size-3" /> +{data.userGrowth}% growth
+              </Badge>
+            }
+            className="h-full"
+          >
+            <div className="h-[280px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={data.monthly}>
+                  <defs>
+                    <linearGradient id="ug" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--cyan)" stopOpacity={0.45} />
+                      <stop offset="100%" stopColor="var(--cyan)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid stroke="var(--border)" vertical={false} />
+                  <XAxis
+                    dataKey="month"
+                    stroke="var(--muted-foreground)"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    stroke="var(--muted-foreground)"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`}
+                  />
+                  <Tooltip
+                    {...chartTooltip}
+                    formatter={(v: number) => `${v.toLocaleString()} buyers`}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="users"
+                    name="New buyers"
+                    stroke="var(--cyan)"
+                    strokeWidth={2.5}
+                    fill="url(#ug)"
+                    animationDuration={1100}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </Panel>
         </Reveal>

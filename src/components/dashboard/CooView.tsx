@@ -10,17 +10,28 @@ import {
   Tooltip,
   XAxis,
   YAxis,
+  Bar,
+  BarChart,
+  Cell,
 } from "recharts";
-import { CalendarX, PackageX, RefreshCcw, ShieldAlert } from "lucide-react";
+import { CalendarX, PackageX, RefreshCcw, ShieldAlert, TrendingDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { MetricCard, Panel, Reveal } from "./primitives";
 import { chartTooltip } from "./chart-theme";
 import type { DashboardData } from "@/lib/dashboard-data";
 
+const PRODUCT_COLORS = [
+  "var(--neon)",
+  "var(--cyan)",
+  "var(--violet)",
+  "var(--amber)",
+];
+
 export function CooView({ data }: { data: DashboardData["coo"] }) {
   return (
     <div className="space-y-5">
+      {/* ── Metric Cards ── */}
       <div className="grid gap-5 md:grid-cols-3">
         <Reveal delay={0}>
           <MetricCard
@@ -29,7 +40,7 @@ export function CooView({ data }: { data: DashboardData["coo"] }) {
             unit="days"
             delta={data.stockoutDelta}
             invertDelta
-            deltaLabel="across all SKUs"
+            deltaLabel="across all SKUs this period"
             icon={CalendarX}
             tone="rose"
           />
@@ -39,7 +50,7 @@ export function CooView({ data }: { data: DashboardData["coo"] }) {
             label="Warning Stocks"
             value={data.warningCount}
             unit="SKUs"
-            hint="below safety cover"
+            hint="below safety cover threshold"
             icon={ShieldAlert}
             tone="amber"
           />
@@ -50,17 +61,18 @@ export function CooView({ data }: { data: DashboardData["coo"] }) {
             value={`${data.returnsRate}%`}
             delta={-1.1}
             invertDelta
-            deltaLabel={`${data.returnsUnits} units reversed`}
+            deltaLabel={`${data.returnsUnits} units reversed · ${data.returnsCost}`}
             icon={RefreshCcw}
             tone="cyan"
           />
         </Reveal>
       </div>
 
+      {/* ── Inventory Forecast ── */}
       <Reveal delay={200}>
         <Panel
           title="Inventory Forecast"
-          subtitle="On-hand cover vs 14-day projection against safety stock"
+          subtitle="On-hand cover vs 14-day projection against safety stock threshold"
           action={<Badge className="bg-cyan/15 text-cyan">Replenishment model v3</Badge>}
         >
           <div className="h-[320px]">
@@ -77,7 +89,13 @@ export function CooView({ data }: { data: DashboardData["coo"] }) {
                   </linearGradient>
                 </defs>
                 <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="day" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} />
+                <XAxis
+                  dataKey="day"
+                  stroke="var(--muted-foreground)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
                 <YAxis
                   stroke="var(--muted-foreground)"
                   fontSize={11}
@@ -85,13 +103,18 @@ export function CooView({ data }: { data: DashboardData["coo"] }) {
                   axisLine={false}
                   tickFormatter={(v: number) => `${Math.round(v / 1000)}k`}
                 />
-                <Tooltip {...chartTooltip} />
+                <Tooltip {...chartTooltip} formatter={(v: number) => v ? `${v.toLocaleString()} units` : "—"} />
                 <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
                 <ReferenceLine
                   y={data.forecast[0]?.safety}
                   stroke="var(--rose)"
                   strokeDasharray="4 4"
-                  label={{ value: "Safety stock", fill: "var(--rose)", fontSize: 11, position: "insideTopRight" }}
+                  label={{
+                    value: "Safety stock",
+                    fill: "var(--rose)",
+                    fontSize: 11,
+                    position: "insideTopRight",
+                  }}
                 />
                 <Area
                   type="monotone"
@@ -119,23 +142,40 @@ export function CooView({ data }: { data: DashboardData["coo"] }) {
         </Panel>
       </Reveal>
 
+      {/* ── Demand Growth by Category + Warning Stocks ── */}
       <div className="grid gap-5 lg:grid-cols-5">
         <Reveal delay={260} className="lg:col-span-3">
-          <Panel title="Demand Growth by category" subtitle="Month-over-month % growth" className="h-full">
+          <Panel
+            title="Demand Growth by category"
+            subtitle="Month-over-month % growth — Biscuits · Snacks · Beverages · Convenience"
+            className="h-full"
+          >
             <div className="h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={data.demandByCategory}>
                   <CartesianGrid stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="month" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} unit="%" />
-                  <Tooltip {...chartTooltip} />
+                  <XAxis
+                    dataKey="month"
+                    stroke="var(--muted-foreground)"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    stroke="var(--muted-foreground)"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                    unit="%"
+                  />
+                  <Tooltip {...chartTooltip} formatter={(v: number) => `${v}%`} />
                   <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
                   {(
                     [
-                      ["Snacks", "var(--neon)"],
-                      ["Beverages", "var(--cyan)"],
-                      ["Dairy", "var(--violet)"],
-                      ["Frozen", "var(--amber)"],
+                      ["Biscuits",          "var(--neon)"],
+                      ["Snacks",            "var(--cyan)"],
+                      ["Beverages",         "var(--violet)"],
+                      ["Convenience Food",  "var(--amber)"],
                     ] as const
                   ).map(([key, color], i) => (
                     <Line
@@ -156,10 +196,17 @@ export function CooView({ data }: { data: DashboardData["coo"] }) {
         </Reveal>
 
         <Reveal delay={320} className="lg:col-span-2">
-          <Panel title="Low inventory alerts" subtitle="Days of cover remaining" className="h-full">
-            <ul className="space-y-4">
+          <Panel
+            title="Warning Stock alerts"
+            subtitle="Days of cover remaining per SKU"
+            className="h-full"
+          >
+            <ul className="space-y-3">
               {data.warningStocks.map((s) => (
-                <li key={s.sku} className="rounded-xl border border-border bg-surface-2/50 p-3 transition-colors hover:border-amber/40">
+                <li
+                  key={s.sku}
+                  className="rounded-xl border border-border bg-surface-2/50 p-3 transition-colors hover:border-amber/40"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{s.name}</p>
@@ -169,23 +216,72 @@ export function CooView({ data }: { data: DashboardData["coo"] }) {
                     </div>
                     <Badge
                       className={
-                        s.cover < 1.5 ? "bg-rose/15 text-rose" : "bg-amber/15 text-amber"
+                        s.cover < 1.5
+                          ? "bg-rose/15 text-rose shrink-0"
+                          : "bg-amber/15 text-amber shrink-0"
                       }
                     >
                       {s.cover}d
                     </Badge>
                   </div>
-                  <Progress value={Math.min(100, s.cover * 25)} className="mt-3 h-1.5" />
+                  <Progress
+                    value={Math.min(100, s.cover * 25)}
+                    className="mt-2 h-1.5"
+                  />
                 </li>
               ))}
-              <li className="flex items-center gap-2 text-xs text-muted-foreground">
+              <li className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
                 <PackageX className="size-3 text-rose" />
-                Anything under 1.5 days triggers an emergency PO.
+                Under 1.5 days triggers emergency replenishment PO.
               </li>
             </ul>
           </Panel>
         </Reveal>
       </div>
+
+      {/* ── Returns & Cancellations by Product ── */}
+      <Reveal delay={380}>
+        <Panel
+          title="Returns & Cancellations breakdown"
+          subtitle="Units returned and cost per product line (1–8% return rate per CSV data)"
+          action={
+            <Badge className="gap-1 bg-rose/15 text-rose">
+              <TrendingDown className="size-3" /> {data.returnsUnits} units reversed
+            </Badge>
+          }
+        >
+          <div className="h-[260px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data.returnsByProduct} barGap={6}>
+                <CartesianGrid stroke="var(--border)" vertical={false} />
+                <XAxis
+                  dataKey="name"
+                  stroke="var(--muted-foreground)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  stroke="var(--muted-foreground)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip
+                  {...chartTooltip}
+                  cursor={{ fill: "var(--surface-2)", opacity: 0.5 }}
+                />
+                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+                <Bar dataKey="returns" name="Units returned" radius={[6, 6, 2, 2]} animationDuration={900}>
+                  {data.returnsByProduct.map((_, i) => (
+                    <Cell key={i} fill={PRODUCT_COLORS[i % PRODUCT_COLORS.length]} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Panel>
+      </Reveal>
     </div>
   );
 }
