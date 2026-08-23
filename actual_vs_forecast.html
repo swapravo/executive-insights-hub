@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Actual vs Forecast — 2023 to 2026</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body { font-family:'Segoe UI',Arial,sans-serif; background:#f8f9fa; padding:24px; color:#222; }
+        h1 { text-align:center; color:#2c3e50; margin-bottom:4px; }
+        h2 { text-align:center; color:#2c3e50; margin-top:40px; }
+        .subtitle { text-align:center; color:#666; font-size:.95rem; margin-bottom:24px; }
+        .chart-box { background:#fff; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.09); width:90%; margin:0 auto 36px auto; padding:24px; }
+        h3 { text-align:center; margin-top:0; color:#2c3e50; }
+        .insight { background:#eaf3fb; border-left:4px solid #2980b9; border-radius:4px; padding:12px 18px; font-size:.88rem; color:#1a3a4a; line-height:1.7; width:86%; margin:0 auto 24px auto; }
+        table { width:92%; margin:0 auto 40px auto; border-collapse:collapse; font-size:.82rem; }
+        th, td { border:1px solid #ddd; padding:8px 10px; text-align:center; }
+        th { background:#2c3e50; color:#fff; }
+        tr:nth-child(even) { background:#f5f5f5; }
+        tr:hover { background:#dceefb; }
+        .legend-note { text-align:center; font-size:.82rem; color:#888; margin-bottom:8px; }
+    </style>
+</head>
+<body>
+    <h1>Actual Sales vs Forecast — Full Picture</h1>
+    <p class="subtitle">3 years of actual data (2023–2025) shown alongside the corrected 2026 forecast</p>
+
+    <div class="insight">
+        📌 <strong>Solid lines</strong> = actual monthly average daily units sold (from the extended dataset: 2023–2025).<br>
+        📌 <strong>Dashed lines</strong> = corrected 2026 forecast (pure linear trend anchored to Dec 2025, 50% dampened slope).<br>
+        📌 The <strong>error validation table</strong> below shows how accurate a 2025-trained model would have been at predicting 2024 — giving you a real sense of the model's precision.
+    </div>
+
+    <div class="chart-box">
+        <h3>2023–2025 Actuals + 2026 Corrected Forecast</h3>
+        <canvas id="mainChart"></canvas>
+    </div>
+
+    <h2>🔍 Hindcast Validation: How Accurate Is the Model?</h2>
+    <p class="subtitle">We trained the model on 2025 data and predicted 2024 — then compared against the 2024 actuals to measure error.</p>
+    <p class="legend-note">🟢 &lt;8% error &nbsp;|&nbsp; 🟡 8–15% error &nbsp;|&nbsp; 🔴 &gt;15% error</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th rowspan="2">Month</th>
+                <th colspan="3">Butter Biscuits 200g</th><th colspan="3">Chips 100g</th><th colspan="3">Instant Noodles Pack</th><th colspan="3">Mango Juice 1L</th>
+            </tr>
+            <tr><th>Predicted</th><th>Actual</th><th>Error%</th><th>Predicted</th><th>Actual</th><th>Error%</th><th>Predicted</th><th>Actual</th><th>Error%</th><th>Predicted</th><th>Actual</th><th>Error%</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><strong>Jan 2024</strong></td><td>22.6</td><td>101.6</td><td style='color:#c0392b;font-weight:bold'>77.8%</td><td>34.2</td><td>134.2</td><td style='color:#c0392b;font-weight:bold'>74.5%</td><td>24.2</td><td>120.0</td><td style='color:#c0392b;font-weight:bold'>79.8%</td><td>-23.8</td><td>84.4</td><td style='color:#c0392b;font-weight:bold'>128.2%</td></tr><tr><td><strong>Feb 2024</strong></td><td>29.6</td><td>107.2</td><td style='color:#c0392b;font-weight:bold'>72.4%</td><td>43.1</td><td>140.5</td><td style='color:#c0392b;font-weight:bold'>69.3%</td><td>32.4</td><td>125.3</td><td style='color:#c0392b;font-weight:bold'>74.1%</td><td>-14.8</td><td>90.9</td><td style='color:#c0392b;font-weight:bold'>116.2%</td></tr><tr><td><strong>Mar 2024</strong></td><td>36.5</td><td>119.8</td><td style='color:#c0392b;font-weight:bold'>69.5%</td><td>52.0</td><td>155.7</td><td style='color:#c0392b;font-weight:bold'>66.6%</td><td>40.6</td><td>140.5</td><td style='color:#c0392b;font-weight:bold'>71.1%</td><td>-5.7</td><td>104.6</td><td style='color:#c0392b;font-weight:bold'>105.4%</td></tr><tr><td><strong>Apr 2024</strong></td><td>43.5</td><td>123.6</td><td style='color:#c0392b;font-weight:bold'>64.8%</td><td>60.8</td><td>166.1</td><td style='color:#c0392b;font-weight:bold'>63.4%</td><td>48.9</td><td>142.8</td><td style='color:#c0392b;font-weight:bold'>65.8%</td><td>3.4</td><td>109.4</td><td style='color:#c0392b;font-weight:bold'>96.9%</td></tr><tr><td><strong>May 2024</strong></td><td>50.5</td><td>137.8</td><td style='color:#c0392b;font-weight:bold'>63.4%</td><td>69.7</td><td>183.0</td><td style='color:#c0392b;font-weight:bold'>61.9%</td><td>57.1</td><td>157.7</td><td style='color:#c0392b;font-weight:bold'>63.8%</td><td>12.4</td><td>123.2</td><td style='color:#c0392b;font-weight:bold'>89.9%</td></tr><tr><td><strong>Jun 2024</strong></td><td>57.4</td><td>135.7</td><td style='color:#c0392b;font-weight:bold'>57.7%</td><td>78.6</td><td>178.7</td><td style='color:#c0392b;font-weight:bold'>56.0%</td><td>65.3</td><td>155.2</td><td style='color:#c0392b;font-weight:bold'>57.9%</td><td>21.5</td><td>121.2</td><td style='color:#c0392b;font-weight:bold'>82.3%</td></tr><tr><td><strong>Jul 2024</strong></td><td>64.4</td><td>125.4</td><td style='color:#c0392b;font-weight:bold'>48.7%</td><td>87.4</td><td>166.5</td><td style='color:#c0392b;font-weight:bold'>47.5%</td><td>73.5</td><td>144.9</td><td style='color:#c0392b;font-weight:bold'>49.3%</td><td>30.6</td><td>115.8</td><td style='color:#c0392b;font-weight:bold'>73.6%</td></tr><tr><td><strong>Aug 2024</strong></td><td>71.4</td><td>138.1</td><td style='color:#c0392b;font-weight:bold'>48.3%</td><td>96.3</td><td>182.3</td><td style='color:#c0392b;font-weight:bold'>47.2%</td><td>81.7</td><td>161.3</td><td style='color:#c0392b;font-weight:bold'>49.3%</td><td>39.7</td><td>132.1</td><td style='color:#c0392b;font-weight:bold'>70.0%</td></tr><tr><td><strong>Sep 2024</strong></td><td>78.3</td><td>141.7</td><td style='color:#c0392b;font-weight:bold'>44.7%</td><td>105.2</td><td>183.6</td><td style='color:#c0392b;font-weight:bold'>42.7%</td><td>89.9</td><td>163.3</td><td style='color:#c0392b;font-weight:bold'>44.9%</td><td>48.7</td><td>135.6</td><td style='color:#c0392b;font-weight:bold'>64.1%</td></tr><tr><td><strong>Oct 2024</strong></td><td>85.3</td><td>160.3</td><td style='color:#c0392b;font-weight:bold'>46.8%</td><td>114.0</td><td>207.0</td><td style='color:#c0392b;font-weight:bold'>44.9%</td><td>98.2</td><td>190.0</td><td style='color:#c0392b;font-weight:bold'>48.3%</td><td>57.8</td><td>160.9</td><td style='color:#c0392b;font-weight:bold'>64.1%</td></tr><tr><td><strong>Nov 2024</strong></td><td>92.3</td><td>174.9</td><td style='color:#c0392b;font-weight:bold'>47.2%</td><td>122.9</td><td>226.5</td><td style='color:#c0392b;font-weight:bold'>45.7%</td><td>106.4</td><td>206.5</td><td style='color:#c0392b;font-weight:bold'>48.5%</td><td>66.9</td><td>178.1</td><td style='color:#c0392b;font-weight:bold'>62.5%</td></tr><tr><td><strong>Dec 2024</strong></td><td>99.2</td><td>191.1</td><td style='color:#c0392b;font-weight:bold'>48.1%</td><td>131.8</td><td>246.2</td><td style='color:#c0392b;font-weight:bold'>46.5%</td><td>114.6</td><td>224.1</td><td style='color:#c0392b;font-weight:bold'>48.9%</td><td>75.9</td><td>193.9</td><td style='color:#c0392b;font-weight:bold'>60.8%</td></tr>
+        </tbody>
+    </table>
+
+    <script>
+        new Chart(document.getElementById('mainChart'), {
+            type: 'line',
+            data: {
+                labels: ["Jan 2023", "Feb 2023", "Mar 2023", "Apr 2023", "May 2023", "Jun 2023", "Jul 2023", "Aug 2023", "Sep 2023", "Oct 2023", "Nov 2023", "Dec 2023", "Jan 2024", "Feb 2024", "Mar 2024", "Apr 2024", "May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026", "Jul 2026", "Aug 2026", "Sep 2026"],
+                datasets: [{"label": "Butter Biscuits 200g \u2014 Actual", "data": [92.85, 97.68, 109.34, 114.56, 125.02, 123.23, 115.87, 124.29, 128.06, 144.55, 164.12, 175.22, 101.6, 107.24, 119.75, 123.6, 137.85, 135.67, 125.43, 138.1, 141.66, 160.32, 174.87, 191.14, 106.97, 112.67, 125.03, 131.38, 145.31, 141.02, 133.28, 144.02, 147.98, 166.77, 179.16, 200.67, null, null, null, null, null, null, null, null, null], "borderColor": "#e74c3c", "backgroundColor": "#e74c3c", "borderWidth": 2.5, "fill": false, "tension": 0.3, "pointRadius": 3, "order": 1}, {"label": "Butter Biscuits 200g \u2014 Forecast (2026)", "data": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 200.67, 204.15, 207.64, 211.12, 214.6, 218.09, 221.57, 225.06, 228.54, 232.02], "borderColor": "rgba(231,76,60,0.6)", "backgroundColor": "rgba(231,76,60,0.08)", "borderWidth": 2.5, "borderDash": [8, 4], "fill": false, "tension": 0.3, "pointRadius": 3, "pointStyle": "triangle", "order": 2}, {"label": "Chips 100g \u2014 Actual", "data": [123.9, 129.8, 142.4, 150.73, 165.72, 161.39, 152.25, 163.23, 170.38, 189.98, 206.19, 228.19, 134.25, 140.53, 155.68, 166.08, 182.99, 178.69, 166.46, 182.27, 183.6, 207.0, 226.51, 246.23, 140.27, 149.14, 163.05, 172.63, 192.63, 186.31, 175.45, 188.42, 193.82, 218.28, 233.4, 259.22, null, null, null, null, null, null, null, null, null], "borderColor": "#2980b9", "backgroundColor": "#2980b9", "borderWidth": 2.5, "fill": false, "tension": 0.3, "pointRadius": 3, "order": 1}, {"label": "Chips 100g \u2014 Forecast (2026)", "data": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 259.22, 263.65, 268.09, 272.52, 276.95, 281.39, 285.82, 290.25, 294.69, 299.12], "borderColor": "rgba(41,128,185,0.6)", "backgroundColor": "rgba(41,128,185,0.08)", "borderWidth": 2.5, "borderDash": [8, 4], "fill": false, "tension": 0.3, "pointRadius": 3, "pointStyle": "triangle", "order": 2}, {"label": "Instant Noodles Pack \u2014 Actual", "data": [110.12, 114.56, 125.68, 133.19, 144.88, 143.41, 134.04, 145.59, 149.87, 168.76, 190.68, 208.14, 120.02, 125.31, 140.47, 142.76, 157.74, 155.23, 144.91, 161.29, 163.32, 190.04, 206.46, 224.09, 125.52, 131.82, 143.73, 151.18, 168.51, 163.72, 154.41, 166.47, 170.92, 194.28, 210.19, 235.29, null, null, null, null, null, null, null, null, null], "borderColor": "#f39c12", "backgroundColor": "#f39c12", "borderWidth": 2.5, "fill": false, "tension": 0.3, "pointRadius": 3, "order": 1}, {"label": "Instant Noodles Pack \u2014 Forecast (2026)", "data": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 235.29, 239.4, 243.51, 247.61, 251.72, 255.83, 259.94, 264.05, 268.16, 272.26], "borderColor": "rgba(243,156,18,0.6)", "backgroundColor": "rgba(243,156,18,0.08)", "borderWidth": 2.5, "borderDash": [8, 4], "fill": false, "tension": 0.3, "pointRadius": 3, "pointStyle": "triangle", "order": 2}, {"label": "Mango Juice 1L \u2014 Actual", "data": [76.99, 83.99, 93.99, 102.74, 113.43, 114.23, 107.47, 118.82, 124.94, 145.02, 163.8, 179.91, 84.4, 90.91, 104.58, 109.4, 123.19, 121.23, 115.76, 132.14, 135.59, 160.88, 178.11, 193.9, 88.08, 95.75, 107.42, 115.46, 129.85, 128.88, 123.13, 136.68, 143.17, 166.65, 180.2, 203.13, null, null, null, null, null, null, null, null, null], "borderColor": "#27ae60", "backgroundColor": "#27ae60", "borderWidth": 2.5, "fill": false, "tension": 0.3, "pointRadius": 3, "order": 1}, {"label": "Mango Juice 1L \u2014 Forecast (2026)", "data": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 203.13, 207.66, 212.2, 216.73, 221.27, 225.8, 230.33, 234.87, 239.4, 243.94], "borderColor": "rgba(39,174,96,0.6)", "backgroundColor": "rgba(39,174,96,0.08)", "borderWidth": 2.5, "borderDash": [8, 4], "fill": false, "tension": 0.3, "pointRadius": 3, "pointStyle": "triangle", "order": 2}]
+            },
+            options: {
+                responsive: true,
+                animation: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: true, position: 'bottom', labels: { boxWidth: 20, font: { size: 11 } } },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ctx.parsed.y !== null
+                                ? ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + ' units/day'
+                                : null
+                        },
+                        filter: item => item.parsed.y !== null
+                    }
+                },
+                scales: {
+                    x: { ticks: { maxTicksLimit: 18, maxRotation: 45 }, title: { display: true, text: 'Month' } },
+                    y: { title: { display: true, text: 'Avg Daily Units Sold (All Locations)' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

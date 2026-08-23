@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FreshBite Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;margin:0;padding:24px;color:#222;}
+  h1{text-align:center;color:#2c3e50;margin-bottom:4px;font-size:1.8rem;}
+  .tagline{text-align:center;color:#7f8c8d;margin-bottom:30px;font-size:.95rem;}
+  .section{margin-bottom:44px;}
+  .section-title{font-size:1.15rem;font-weight:700;color:#2c3e50;border-left:5px solid #2980b9;
+    padding-left:12px;margin-bottom:16px;}
+  .card-row{display:grid;gap:20px;margin-bottom:0;}
+  .card-row.cols-2{grid-template-columns:1fr 1fr;}
+  .card-row.cols-1{grid-template-columns:1fr;}
+  .card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:20px 24px;}
+  .card h4{margin:0 0 12px 0;text-align:center;color:#2c3e50;font-size:1rem;}
+  .insight{background:#eaf3fb;border-left:4px solid #2980b9;border-radius:4px;
+    padding:10px 16px;font-size:.85rem;color:#1a3a4a;line-height:1.7;margin-top:14px;}
+  .warn{background:#fff3cd;border-left:4px solid #f39c12;border-radius:4px;
+    padding:10px 16px;font-size:.85rem;color:#4a3700;line-height:1.7;margin-top:14px;}
+</style>
+</head>
+<body>
+<h1>FreshBite Foods — Analytics Dashboard</h1>
+<p class="tagline">Jan 2023 – Jun 2026 &nbsp;|&nbsp; All Products &nbsp;|&nbsp; Mumbai · Delhi · Bengaluru</p>
+
+<!-- ═══ 1. USER BASE GROWTH ═══ -->
+<div class="section">
+  <div class="section-title">1. User Base Growth</div>
+  <div class="card-row cols-2">
+    <div class="card">
+      <h4>Monthly Average User Base Growth — All Products</h4>
+      <canvas id="ubOverall" height="220"></canvas>
+      <div class="insight">📈 Tracks how many new users (customers) each product is acquiring each month on average. A rising line means an expanding customer base; a flat or falling line means acquisition has stalled.</div>
+    </div>
+    <div class="card">
+      <h4>User Base Growth per Product (Monthly Avg)</h4>
+      <canvas id="ubPerProduct" height="220"></canvas>
+      <div class="insight">📦 Compares acquisition velocity across products. Products diverging upward are gaining traction faster than the others.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 2. USER BASE GROWTH vs AD SPEND ═══ -->
+<div class="section">
+  <div class="section-title">2. User Base Growth vs Ad Spend</div>
+  <div class="card-row cols-2">
+    <div class="card">
+      <h4>Ad Spend vs User Base Growth — Monthly Trend</h4>
+      <canvas id="ubVsAdLine" height="220"></canvas>
+      <div class="insight">📣 Overlays total monthly Ad Spend (bar) against overall User Base Growth (line). When ad spend rises and user growth follows, advertising is acquiring customers effectively.</div>
+    </div>
+    <div class="card">
+      <h4>Ad Spend vs User Base Growth — Scatter (per Product)</h4>
+      <canvas id="ubVsAdScatter" height="220"></canvas>
+      <div class="insight">🔍 Each dot = one product in one month. Upward-right clusters indicate higher ad spend leads to higher user growth for that product. A flat or scattered cluster means ad spend isn't converting to new users.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 3. RETURNS & CANCELLATIONS ═══ -->
+<div class="section">
+  <div class="section-title">3. Returns & Cancellations</div>
+  <div class="card-row cols-2">
+    <div class="card">
+      <h4>Monthly Returns & Cancellations (Units) by Product</h4>
+      <canvas id="retUnits" height="220"></canvas>
+      <div class="warn">⚠️ High returns signal product quality issues, mismatched customer expectations, or fulfilment problems. A rising trend here while sales are rising is a red flag.</div>
+    </div>
+    <div class="card">
+      <h4>Monthly Returns & Cancellation Cost (₹) by Product</h4>
+      <canvas id="retCost" height="220"></canvas>
+      <div class="warn">⚠️ The financial cost of returns — includes refunds, restocking, and logistics. This directly erodes gross profit.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 4. COMPANY REVENUE GROWTH ═══ -->
+<div class="section">
+  <div class="section-title">4. Company Revenue Growth</div>
+  <div class="card-row cols-2">
+    <div class="card">
+      <h4>Revenue vs Cost of Goods Sold vs Gross Profit (Monthly)</h4>
+      <canvas id="revenueGrowth" height="220"></canvas>
+      <div class="insight">💰 The widening gap between Revenue (blue) and COGS (red) is your gross profit margin expanding. A healthy company sees the green Gross Profit band growing over time.</div>
+    </div>
+    <div class="card">
+      <h4>Revenue by Product — Monthly Contribution</h4>
+      <canvas id="revenueByProduct" height="220"></canvas>
+      <div class="insight">💡 Shows which products are driving the most revenue each month and how their relative contributions shift over time.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 5. RELATIVE SALES COMPARISON ═══ -->
+<div class="section">
+  <div class="section-title">5. Relative Sales Comparison</div>
+  <div class="card-row cols-2">
+    <div class="card">
+      <h4>Product Market Share of Units Sold (% of monthly total)</h4>
+      <canvas id="relativeUnits" height="220"></canvas>
+      <div class="insight">🥧 100% stacked bar — each segment shows a product's share of total units sold that month. A growing segment = gaining market share within your portfolio.</div>
+    </div>
+    <div class="card">
+      <h4>Absolute Monthly Units Sold by Product</h4>
+      <canvas id="absoluteUnits" height="220"></canvas>
+      <div class="insight">📊 Side-by-side bars for a direct volume comparison. Use this to see which product leads in raw sales volume vs which leads in share.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const labels = ["Jan 2023", "Feb 2023", "Mar 2023", "Apr 2023", "May 2023", "Jun 2023", "Jul 2023", "Aug 2023", "Sep 2023", "Oct 2023", "Nov 2023", "Dec 2023", "Jan 2024", "Feb 2024", "Mar 2024", "Apr 2024", "May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026"];
+
+// ── Chart 1a: UB Overall ───────────────────────────────────────────────
+new Chart('ubOverall', {
+  type:'line',
+  data:{ labels, datasets:[{'label': 'Overall Avg User Growth', 'data': [39.3, 40.1, 39.6, 39.2, 38.9, 39.0, 39.1, 39.1, 39.3, 38.8, 38.6, 39.4, 39.8, 39.7, 38.3, 39.2, 38.6, 39.1, 40.4, 39.3, 39.8, 40.0, 39.3, 39.9, 38.7, 39.2, 39.4, 39.7, 39.1, 39.4, 39.0, 39.2, 40.3, 39.3, 39.2, 39.9, 39.8, 40.0, 39.2, 38.2, 39.5, 39.2], 'borderColor': '#2980b9', 'backgroundColor': 'rgba(41,128,185,0.15)', 'borderWidth': 3, 'fill': true, 'tension': 0.3, 'pointRadius': 2}] },
+  options:{ responsive:true, animation:false,
+    interaction:{mode:'index',intersect:false},
+    scales:{
+      x:{ticks:{maxTicksLimit:18,maxRotation:45}},
+      y:{title:{display:true,text:'Avg New Users / Day'}}
+    }
+  }
+});
+
+// ── Chart 1b: UB per Product ──────────────────────────────────────────
+new Chart('ubPerProduct', {
+  type:'line',
+  data:{ labels, datasets:[{"label": "Chips", "data": [44.0, 44.8, 45.1, 41.6, 42.6, 41.6, 43.0, 40.9, 44.2, 44.2, 41.7, 43.3, 43.0, 45.3, 39.9, 42.0, 42.7, 44.9, 44.2, 43.5, 43.3, 45.1, 41.5, 43.9, 43.1, 43.5, 42.5, 42.6, 43.8, 44.1, 42.7, 43.3, 45.4, 45.2, 42.5, 45.4, 44.8, 42.4, 42.8, 39.3, 44.2, 43.4], "borderColor": "#e74c3c", "backgroundColor": "rgba(231,76,60,0.15)", "borderWidth": 2, "fill": false, "tension": 0.3, "pointRadius": 2}, {"label": "Biscuits", "data": [35.9, 37.2, 33.9, 37.1, 35.7, 36.5, 35.7, 36.7, 34.9, 35.0, 35.2, 36.6, 36.4, 36.0, 36.2, 35.5, 36.4, 36.0, 38.2, 35.1, 36.5, 37.8, 36.5, 35.8, 34.9, 34.5, 37.4, 36.2, 35.0, 36.0, 35.2, 35.1, 36.6, 36.4, 36.2, 35.1, 35.2, 38.0, 34.2, 35.6, 36.2, 34.5], "borderColor": "#2980b9", "backgroundColor": "rgba(41,128,185,0.15)", "borderWidth": 2, "fill": false, "tension": 0.3, "pointRadius": 2}, {"label": "Noodles", "data": [40.0, 39.1, 40.1, 39.7, 39.5, 40.0, 40.9, 39.5, 40.3, 38.8, 38.6, 40.9, 40.6, 39.1, 39.9, 40.9, 37.9, 38.7, 40.1, 40.8, 41.8, 38.3, 40.7, 40.7, 39.7, 39.8, 39.2, 40.4, 38.5, 39.0, 40.7, 39.3, 41.0, 38.5, 39.9, 40.7, 38.9, 40.4, 39.7, 40.8, 40.0, 39.3], "borderColor": "#f39c12", "backgroundColor": "rgba(243,156,18,0.15)", "borderWidth": 2, "fill": false, "tension": 0.3, "pointRadius": 2}, {"label": "Mango Juice", "data": [37.3, 39.3, 39.3, 38.2, 37.7, 38.0, 36.8, 39.2, 37.8, 37.0, 38.7, 36.7, 39.2, 38.4, 37.5, 38.3, 37.3, 37.0, 38.9, 37.9, 37.5, 38.6, 38.7, 39.2, 37.3, 39.0, 38.5, 39.5, 39.1, 38.4, 37.4, 39.0, 38.2, 37.2, 38.3, 38.3, 40.1, 39.1, 40.0, 36.9, 37.6, 39.5], "borderColor": "#27ae60", "backgroundColor": "rgba(39,174,96,0.15)", "borderWidth": 2, "fill": false, "tension": 0.3, "pointRadius": 2}] },
+  options:{ responsive:true, animation:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'top'}},
+    scales:{
+      x:{ticks:{maxTicksLimit:18,maxRotation:45}},
+      y:{title:{display:true,text:'Avg New Users / Day'}}
+    }
+  }
+});
+
+// ── Chart 2a: UB vs Ad Spend Line ─────────────────────────────────────
+new Chart('ubVsAdLine', {
+  type:'bar',
+  data:{ labels, datasets:[
+    { type:'bar', label:'Total Ad Spend (₹)', data:[1838943.0, 1690899.0, 1842973.0, 1790961.0, 1830384.0, 1827473.0, 1839427.0, 1843408.0, 1788028.0, 1833411.0, 1796022.0, 1849591.0, 1864812.0, 1738910.0, 1862411.0, 1763313.0, 1833911.0, 1774701.0, 1865647.0, 1849329.0, 1800191.0, 1854014.0, 1791192.0, 1864399.0, 1851843.0, 1664726.0, 1852562.0, 1793126.0, 1853377.0, 1789537.0, 1844352.0, 1843121.0, 1784543.0, 1846861.0, 1786671.0, 1848792.0, 1851795.0, 1694906.0, 1831863.0, 1786577.0, 1843778.0, 1779629.0],
+      backgroundColor:'rgba(41,128,185,0.3)', borderColor:'#2980b9', borderWidth:1, yAxisID:'yAd' },
+    { type:'line', label:'Avg User Growth', data:[39.3, 40.1, 39.6, 39.2, 38.9, 39.0, 39.1, 39.1, 39.3, 38.8, 38.6, 39.4, 39.8, 39.7, 38.3, 39.2, 38.6, 39.1, 40.4, 39.3, 39.8, 40.0, 39.3, 39.9, 38.7, 39.2, 39.4, 39.7, 39.1, 39.4, 39.0, 39.2, 40.3, 39.3, 39.2, 39.9, 39.8, 40.0, 39.2, 38.2, 39.5, 39.2],
+      borderColor:'#e74c3c', borderWidth:2.5, fill:false, tension:0.3, pointRadius:2, yAxisID:'y' }
+  ]},
+  options:{ responsive:true, animation:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'top'}},
+    scales:{
+      x:{ticks:{maxTicksLimit:18,maxRotation:45}},
+      y:{position:'left', title:{display:true,text:'User Growth (users/day)'}},
+      yAd:{position:'right', title:{display:true,text:'Ad Spend (₹)'}, grid:{drawOnChartArea:false}}
+    }
+  }
+});
+
+// ── Chart 2b: Scatter Ad vs UB ────────────────────────────────────────
+new Chart('ubVsAdScatter', {
+  type:'scatter',
+  data:{ datasets:[{"label": "Chips", "data": [{"x": 545254.0, "y": 44.0}, {"x": 486942.0, "y": 44.8}, {"x": 533170.0, "y": 45.1}, {"x": 502824.0, "y": 41.6}, {"x": 522593.0, "y": 42.6}, {"x": 514655.0, "y": 41.6}, {"x": 523820.0, "y": 43.0}, {"x": 524595.0, "y": 40.9}, {"x": 514966.0, "y": 44.2}, {"x": 539572.0, "y": 44.2}, {"x": 500657.0, "y": 41.7}, {"x": 517999.0, "y": 43.3}, {"x": 537713.0, "y": 43.0}, {"x": 504530.0, "y": 45.3}, {"x": 513799.0, "y": 39.9}, {"x": 509923.0, "y": 42.0}, {"x": 538401.0, "y": 42.7}, {"x": 514573.0, "y": 44.9}, {"x": 541336.0, "y": 44.2}, {"x": 538787.0, "y": 43.5}, {"x": 508808.0, "y": 43.3}, {"x": 527262.0, "y": 45.1}, {"x": 515311.0, "y": 41.5}, {"x": 526980.0, "y": 43.9}, {"x": 526119.0, "y": 43.1}, {"x": 475189.0, "y": 43.5}, {"x": 529392.0, "y": 42.5}, {"x": 515128.0, "y": 42.6}, {"x": 536211.0, "y": 43.8}, {"x": 517347.0, "y": 44.1}, {"x": 532944.0, "y": 42.7}, {"x": 531855.0, "y": 43.3}, {"x": 514758.0, "y": 45.4}, {"x": 530121.0, "y": 45.2}, {"x": 511752.0, "y": 42.5}, {"x": 526907.0, "y": 45.4}, {"x": 538803.0, "y": 44.8}, {"x": 492173.0, "y": 42.4}, {"x": 521681.0, "y": 42.8}, {"x": 520418.0, "y": 39.3}, {"x": 540513.0, "y": 44.2}, {"x": 518861.0, "y": 43.4}], "backgroundColor": "rgba(231,76,60,0.55)", "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Biscuits", "data": [{"x": 390034.0, "y": 35.9}, {"x": 364088.0, "y": 37.2}, {"x": 396681.0, "y": 33.9}, {"x": 384112.0, "y": 37.1}, {"x": 387359.0, "y": 35.7}, {"x": 403410.0, "y": 36.5}, {"x": 398250.0, "y": 35.7}, {"x": 395115.0, "y": 36.7}, {"x": 387208.0, "y": 34.9}, {"x": 392156.0, "y": 35.0}, {"x": 405779.0, "y": 35.2}, {"x": 408574.0, "y": 36.6}, {"x": 407107.0, "y": 36.4}, {"x": 376146.0, "y": 36.0}, {"x": 397561.0, "y": 36.2}, {"x": 394692.0, "y": 35.5}, {"x": 395352.0, "y": 36.4}, {"x": 397903.0, "y": 36.0}, {"x": 410842.0, "y": 38.2}, {"x": 388355.0, "y": 35.1}, {"x": 403570.0, "y": 36.5}, {"x": 399631.0, "y": 37.8}, {"x": 393498.0, "y": 36.5}, {"x": 402998.0, "y": 35.8}, {"x": 405739.0, "y": 34.9}, {"x": 361904.0, "y": 34.5}, {"x": 407522.0, "y": 37.4}, {"x": 393188.0, "y": 36.2}, {"x": 405041.0, "y": 35.0}, {"x": 391604.0, "y": 36.0}, {"x": 404107.0, "y": 35.2}, {"x": 402887.0, "y": 35.1}, {"x": 388928.0, "y": 36.6}, {"x": 400447.0, "y": 36.4}, {"x": 387026.0, "y": 36.2}, {"x": 402336.0, "y": 35.1}, {"x": 406817.0, "y": 35.2}, {"x": 374673.0, "y": 38.0}, {"x": 393509.0, "y": 34.2}, {"x": 389281.0, "y": 35.6}, {"x": 402943.0, "y": 36.2}, {"x": 379630.0, "y": 34.5}], "backgroundColor": "rgba(41,128,185,0.55)", "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Noodles", "data": [{"x": 458943.0, "y": 40.0}, {"x": 424605.0, "y": 39.1}, {"x": 460337.0, "y": 40.1}, {"x": 464890.0, "y": 39.7}, {"x": 468212.0, "y": 39.5}, {"x": 457790.0, "y": 40.0}, {"x": 470703.0, "y": 40.9}, {"x": 472183.0, "y": 39.5}, {"x": 459367.0, "y": 40.3}, {"x": 463625.0, "y": 38.8}, {"x": 449504.0, "y": 38.6}, {"x": 479148.0, "y": 40.9}, {"x": 476231.0, "y": 40.6}, {"x": 435774.0, "y": 39.1}, {"x": 495646.0, "y": 39.9}, {"x": 443138.0, "y": 40.9}, {"x": 464259.0, "y": 37.9}, {"x": 441449.0, "y": 38.7}, {"x": 465826.0, "y": 40.1}, {"x": 471294.0, "y": 40.8}, {"x": 458678.0, "y": 41.8}, {"x": 484515.0, "y": 38.3}, {"x": 452517.0, "y": 40.7}, {"x": 469913.0, "y": 40.7}, {"x": 473491.0, "y": 39.7}, {"x": 422793.0, "y": 39.8}, {"x": 469003.0, "y": 39.2}, {"x": 453446.0, "y": 40.4}, {"x": 467931.0, "y": 38.5}, {"x": 451922.0, "y": 39.0}, {"x": 465363.0, "y": 40.7}, {"x": 463691.0, "y": 39.3}, {"x": 448150.0, "y": 41.0}, {"x": 465878.0, "y": 38.5}, {"x": 453326.0, "y": 39.9}, {"x": 471881.0, "y": 40.7}, {"x": 463472.0, "y": 38.9}, {"x": 416357.0, "y": 40.4}, {"x": 467503.0, "y": 39.7}, {"x": 457351.0, "y": 40.8}, {"x": 464860.0, "y": 40.0}, {"x": 452936.0, "y": 39.3}], "backgroundColor": "rgba(243,156,18,0.55)", "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Mango Juice", "data": [{"x": 444712.0, "y": 37.3}, {"x": 415264.0, "y": 39.3}, {"x": 452785.0, "y": 39.3}, {"x": 439135.0, "y": 38.2}, {"x": 452220.0, "y": 37.7}, {"x": 451618.0, "y": 38.0}, {"x": 446654.0, "y": 36.8}, {"x": 451515.0, "y": 39.2}, {"x": 426487.0, "y": 37.8}, {"x": 438058.0, "y": 37.0}, {"x": 440082.0, "y": 38.7}, {"x": 443870.0, "y": 36.7}, {"x": 443761.0, "y": 39.2}, {"x": 422460.0, "y": 38.4}, {"x": 455405.0, "y": 37.5}, {"x": 415560.0, "y": 38.3}, {"x": 435899.0, "y": 37.3}, {"x": 420776.0, "y": 37.0}, {"x": 447643.0, "y": 38.9}, {"x": 450893.0, "y": 37.9}, {"x": 429135.0, "y": 37.5}, {"x": 442606.0, "y": 38.6}, {"x": 429866.0, "y": 38.7}, {"x": 464508.0, "y": 39.2}, {"x": 446494.0, "y": 37.3}, {"x": 404840.0, "y": 39.0}, {"x": 446645.0, "y": 38.5}, {"x": 431364.0, "y": 39.5}, {"x": 444194.0, "y": 39.1}, {"x": 428664.0, "y": 38.4}, {"x": 441938.0, "y": 37.4}, {"x": 444688.0, "y": 39.0}, {"x": 432707.0, "y": 38.2}, {"x": 450415.0, "y": 37.2}, {"x": 434567.0, "y": 38.3}, {"x": 447668.0, "y": 38.3}, {"x": 442703.0, "y": 40.1}, {"x": 411703.0, "y": 39.1}, {"x": 449170.0, "y": 40.0}, {"x": 419527.0, "y": 36.9}, {"x": 435462.0, "y": 37.6}, {"x": 428202.0, "y": 39.5}], "backgroundColor": "rgba(39,174,96,0.55)", "pointRadius": 5, "pointHoverRadius": 7}] },
+  options:{ responsive:true, animation:false,
+    plugins:{legend:{position:'top'}},
+    scales:{
+      x:{title:{display:true,text:'Monthly Ad Spend (₹)'}},
+      y:{title:{display:true,text:'Avg User Base Growth (users/day)'}}
+    }
+  }
+});
+
+// ── Chart 3a: Returns Units ───────────────────────────────────────────
+new Chart('retUnits', {
+  type:'bar',
+  data:{ labels, datasets:[{"label": "Chips", "data": [491.0, 494.0, 579.0, 555.0, 578.0, 610.0, 595.0, 620.0, 653.0, 690.0, 811.0, 864.0, 470.0, 425.0, 603.0, 650.0, 736.0, 685.0, 598.0, 726.0, 687.0, 805.0, 861.0, 1022.0, 556.0, 585.0, 602.0, 628.0, 769.0, 727.0, 619.0, 779.0, 689.0, 814.0, 934.0, 1043.0, 630.0, 624.0, 777.0, 778.0, 872.0, 769.0], "type": "bar", "backgroundColor": "rgba(231,76,60,0.7)", "borderColor": "#e74c3c", "borderWidth": 1, "yAxisID": "y"}, {"label": "Biscuits", "data": [352.0, 323.0, 421.0, 381.0, 477.0, 458.0, 442.0, 449.0, 426.0, 612.0, 592.0, 724.0, 395.0, 359.0, 477.0, 411.0, 515.0, 462.0, 454.0, 581.0, 563.0, 590.0, 736.0, 850.0, 392.0, 392.0, 475.0, 541.0, 572.0, 518.0, 512.0, 518.0, 563.0, 573.0, 688.0, 753.0, 465.0, 464.0, 520.0, 507.0, 590.0, 547.0], "type": "bar", "backgroundColor": "rgba(41,128,185,0.7)", "borderColor": "#2980b9", "borderWidth": 1, "yAxisID": "y"}, {"label": "Noodles", "data": [395.0, 394.0, 495.0, 487.0, 594.0, 550.0, 510.0, 579.0, 548.0, 661.0, 685.0, 844.0, 491.0, 472.0, 535.0, 550.0, 592.0, 584.0, 524.0, 664.0, 618.0, 762.0, 755.0, 886.0, 459.0, 418.0, 557.0, 540.0, 667.0, 604.0, 572.0, 664.0, 655.0, 812.0, 789.0, 885.0, 510.0, 491.0, 638.0, 671.0, 728.0, 651.0], "type": "bar", "backgroundColor": "rgba(243,156,18,0.7)", "borderColor": "#f39c12", "borderWidth": 1, "yAxisID": "y"}, {"label": "Mango Juice", "data": [265.0, 287.0, 342.0, 356.0, 412.0, 428.0, 403.0, 508.0, 443.0, 638.0, 615.0, 694.0, 296.0, 321.0, 398.0, 406.0, 419.0, 446.0, 427.0, 515.0, 478.0, 618.0, 712.0, 754.0, 296.0, 337.0, 414.0, 410.0, 463.0, 465.0, 484.0, 530.0, 466.0, 602.0, 673.0, 840.0, 368.0, 347.0, 441.0, 474.0, 528.0, 558.0], "type": "bar", "backgroundColor": "rgba(39,174,96,0.7)", "borderColor": "#27ae60", "borderWidth": 1, "yAxisID": "y"}] },
+  options:{ responsive:true, animation:false,
+    plugins:{legend:{position:'top'}},
+    scales:{
+      x:{stacked:true, ticks:{maxTicksLimit:18,maxRotation:45}},
+      y:{stacked:true, title:{display:true,text:'Units Returned / Month'}}
+    }
+  }
+});
+
+// ── Chart 3b: Returns Cost ────────────────────────────────────────────
+new Chart('retCost', {
+  type:'bar',
+  data:{ labels, datasets:[{"label": "Chips", "data": [7433.0, 7380.0, 8739.0, 8361.0, 8674.0, 9143.0, 8923.0, 9218.0, 9713.0, 10247.0, 12238.0, 12975.0, 7075.0, 6403.0, 8983.0, 9696.0, 11012.0, 10366.0, 8941.0, 11033.0, 10298.0, 12079.0, 12982.0, 15283.0, 8299.0, 8724.0, 8951.0, 9377.0, 11670.0, 10930.0, 9235.0, 11677.0, 10346.0, 12260.0, 14019.0, 15669.0, 9466.0, 9448.0, 11614.0, 11646.0, 12996.0, 11561.0], "type": "bar", "backgroundColor": "rgba(231,76,60,0.7)", "borderColor": "#e74c3c", "borderWidth": 1, "yAxisID": "y"}, {"label": "Biscuits", "data": [5770.0, 5301.0, 6924.0, 6222.0, 7809.0, 7484.0, 7200.0, 7357.0, 6935.0, 10004.0, 9719.0, 11850.0, 6458.0, 5879.0, 7817.0, 6755.0, 8443.0, 7617.0, 7416.0, 9534.0, 9236.0, 9649.0, 12047.0, 13963.0, 6417.0, 6409.0, 7793.0, 8896.0, 9330.0, 8458.0, 8423.0, 8473.0, 9174.0, 9408.0, 11316.0, 12347.0, 7612.0, 7596.0, 8515.0, 8223.0, 9657.0, 8946.0], "type": "bar", "backgroundColor": "rgba(41,128,185,0.7)", "borderColor": "#2980b9", "borderWidth": 1, "yAxisID": "y"}, {"label": "Noodles", "data": [7040.0, 6984.0, 8864.0, 8689.0, 10560.0, 9749.0, 9127.0, 10299.0, 9751.0, 11750.0, 12302.0, 14929.0, 8751.0, 8409.0, 9547.0, 9847.0, 10537.0, 10412.0, 9345.0, 11798.0, 10995.0, 13570.0, 13461.0, 15707.0, 8193.0, 7430.0, 9880.0, 9566.0, 11880.0, 10709.0, 10177.0, 11860.0, 11683.0, 14565.0, 14019.0, 15756.0, 9107.0, 8683.0, 11321.0, 12021.0, 12984.0, 11573.0], "type": "bar", "backgroundColor": "rgba(243,156,18,0.7)", "borderColor": "#f39c12", "borderWidth": 1, "yAxisID": "y"}, {"label": "Mango Juice", "data": [10349.0, 11328.0, 13739.0, 14127.0, 16389.0, 17011.0, 15787.0, 20106.0, 17624.0, 25156.0, 24229.0, 27700.0, 11669.0, 12673.0, 15699.0, 15963.0, 16630.0, 17546.0, 16826.0, 20279.0, 18888.0, 24434.0, 28292.0, 29958.0, 11667.0, 13325.0, 16456.0, 16256.0, 18165.0, 18402.0, 19055.0, 20859.0, 18385.0, 23789.0, 26498.0, 33474.0, 14619.0, 13848.0, 17513.0, 18768.0, 21010.0, 22257.0], "type": "bar", "backgroundColor": "rgba(39,174,96,0.7)", "borderColor": "#27ae60", "borderWidth": 1, "yAxisID": "y"}] },
+  options:{ responsive:true, animation:false,
+    plugins:{legend:{position:'top'}},
+    scales:{
+      x:{stacked:true, ticks:{maxTicksLimit:18,maxRotation:45}},
+      y:{stacked:true, title:{display:true,text:'Return Cost (₹) / Month'}}
+    }
+  }
+});
+
+// ── Chart 4a: Revenue Growth ──────────────────────────────────────────
+new Chart('revenueGrowth', {
+  type:'line',
+  data:{ labels, datasets:[{"label": "Total Revenue", "data": [866739.0, 417811.0, 515448.0, 543886.0, 537914.0, 542803.0, 523407.0, 583514.0, 546271.0, 704411.0, 825794.0, 1115598.0, 401788.0, 498227.0, 622454.0, 618393.0, 533016.0, 569596.0, 679808.0, 553642.0, 687535.0, 817362.0, 841518.0, 1382916.0, 984588.0, 1217381.0, 1518055.0, 1493595.0, 1903467.0, 1761115.0, 1800640.0, 1936545.0, 2088667.0, 2374234.0, 2585481.0, 2679978.0, 512156.0, 437962.0, 619088.0, 540963.0, 773103.0, 678475.0], "borderColor": "#2980b9", "backgroundColor": "rgba(41,128,185,0.15)", "borderWidth": 3, "fill": false, "tension": 0.3, "pointRadius": 2}, {"label": "Cost of Goods Sold (COGS)", "data": [510159.0, 248166.0, 306040.0, 318712.0, 314802.0, 319070.0, 307151.0, 337621.0, 321507.0, 415823.0, 486211.0, 665200.0, 232681.0, 289439.0, 369471.0, 362852.0, 311837.0, 330288.0, 393309.0, 322107.0, 398223.0, 484325.0, 494896.0, 812525.0, 690320.0, 853917.0, 1029558.0, 1010703.0, 1251687.0, 1147275.0, 1127795.0, 1216574.0, 1270216.0, 1446468.0, 1521283.0, 1590406.0, 299635.0, 258226.0, 369732.0, 310930.0, 456607.0, 399133.0], "borderColor": "#e74c3c", "backgroundColor": "rgba(231,76,60,0.15)", "borderWidth": 2, "fill": false, "tension": 0.3, "pointRadius": 2, "borderDash": [5, 3]}, {"label": "Gross Profit", "data": [356580.0, 169645.0, 209408.0, 225174.0, 223112.0, 223733.0, 216256.0, 245893.0, 224764.0, 288588.0, 339583.0, 450398.0, 169107.0, 208788.0, 252983.0, 255541.0, 221179.0, 239308.0, 286499.0, 231535.0, 289312.0, 333037.0, 346622.0, 570391.0, 294268.0, 363464.0, 488497.0, 482892.0, 651780.0, 613840.0, 672845.0, 719971.0, 818451.0, 927766.0, 1064198.0, 1089572.0, 212521.0, 179736.0, 249356.0, 230033.0, 316496.0, 279342.0], "borderColor": "#27ae60", "backgroundColor": "rgba(39,174,96,0.15)", "borderWidth": 2.5, "fill": true, "tension": 0.3, "pointRadius": 2}] },
+  options:{ responsive:true, animation:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'top'}},
+    scales:{
+      x:{ticks:{maxTicksLimit:18,maxRotation:45}},
+      y:{title:{display:true,text:'Amount (₹)'}}
+    }
+  }
+});
+
+// ── Chart 4b: Revenue by Product ──────────────────────────────────────
+const revByProd = [{"label": "Chips", "data": [174025.0, 91825.0, 94450.0, 89850.0, 122825.0, 134225.0, 120400.0, 124950.0, 74100.0, 124100.0, 144200.0, 198675.0, 109800.0, 94675.0, 145975.0, 123200.0, 105200.0, 156175.0, 147425.0, 109075.0, 114525.0, 116925.0, 166825.0, 225725.0, 200550.0, 246124.0, 311508.0, 318584.0, 397762.0, 343358.0, 349620.0, 391243.0, 415922.0, 446996.0, 491955.0, 532662.0, 122050.0, 112275.0, 129600.0, 118475.0, 223750.0, 171525.0], "type": "bar", "backgroundColor": "rgba(231,76,60,0.75)", "borderColor": "#e74c3c", "borderWidth": 1, "yAxisID": "y"}, {"label": "Biscuits", "data": [179488.0, 63296.0, 107200.0, 107744.0, 101088.0, 100384.0, 96288.0, 108480.0, 118784.0, 127584.0, 147968.0, 165440.0, 124096.0, 116224.0, 127648.0, 139872.0, 91872.0, 134848.0, 196320.0, 125760.0, 145728.0, 103904.0, 174496.0, 284000.0, 235443.0, 284340.0, 331103.0, 338830.0, 411450.0, 400625.0, 402519.0, 422250.0, 448111.0, 524547.0, 528534.0, 531288.0, 120608.0, 76864.0, 83968.0, 158912.0, 160800.0, 115392.0], "type": "bar", "backgroundColor": "rgba(41,128,185,0.75)", "borderColor": "#2980b9", "borderWidth": 1, "yAxisID": "y"}, {"label": "Noodles", "data": [179191.0, 83810.0, 109243.0, 115217.0, 116986.0, 99934.0, 95729.0, 132269.0, 110287.0, 168287.0, 161501.0, 249748.0, 85927.0, 75168.0, 131341.0, 153236.0, 151409.0, 108663.0, 103298.0, 114057.0, 117102.0, 167533.0, 149002.0, 309836.0, 214970.0, 256442.0, 320702.0, 308142.0, 398774.0, 374151.0, 364812.0, 396132.0, 426226.0, 481412.0, 537592.0, 590805.0, 126498.0, 132733.0, 128035.0, 105821.0, 152018.0, 127658.0], "type": "bar", "backgroundColor": "rgba(243,156,18,0.75)", "borderColor": "#f39c12", "borderWidth": 1, "yAxisID": "y"}, {"label": "Mango Juice", "data": [334035.0, 178880.0, 204555.0, 231075.0, 197015.0, 208260.0, 210990.0, 217815.0, 243100.0, 284440.0, 372125.0, 501735.0, 81965.0, 212160.0, 217490.0, 202085.0, 184535.0, 169910.0, 232765.0, 204750.0, 310180.0, 429000.0, 351195.0, 563355.0, 333625.0, 430475.0, 554742.0, 528039.0, 695481.0, 642981.0, 683689.0, 726920.0, 798408.0, 921279.0, 1027400.0, 1025223.0, 143000.0, 116090.0, 277485.0, 157755.0, 236535.0, 263900.0], "type": "bar", "backgroundColor": "rgba(39,174,96,0.75)", "borderColor": "#27ae60", "borderWidth": 1, "yAxisID": "y"}];
+new Chart('revenueByProduct', {
+  type:'bar',
+  data:{ labels, datasets:revByProd },
+  options:{ responsive:true, animation:false,
+    plugins:{legend:{position:'top'}},
+    scales:{
+      x:{stacked:true, ticks:{maxTicksLimit:18,maxRotation:45}},
+      y:{stacked:true, title:{display:true,text:'Revenue (₹)'}}
+    }
+  }
+});
+
+// ── Chart 5a: Relative % Share ────────────────────────────────────────
+new Chart('relativeUnits', {
+  type:'bar',
+  data:{ labels, datasets:[{"label": "Chips", "data": [29.1, 32.5, 26.9, 24.8, 32.5, 35.4, 33.5, 30.7, 20.8, 25.9, 26.6, 27.0, 35.2, 28.5, 33.0, 27.9, 27.8, 37.1, 30.8, 28.4, 25.5, 23.0, 29.4, 24.2, 30.4, 30.5, 30.8, 31.8, 31.2, 29.2, 29.1, 30.1, 29.6, 28.2, 28.3, 29.2, 32.1, 33.9, 31.4, 30.0, 39.2, 36.2], "backgroundColor": "rgba(231,76,60,0.8)", "borderColor": "#e74c3c", "borderWidth": 1, "type": "bar"}, {"label": "Biscuits", "data": [23.5, 17.5, 23.9, 23.2, 20.9, 20.7, 20.9, 20.8, 26.1, 20.8, 21.3, 17.6, 31.0, 27.4, 22.5, 24.7, 19.0, 25.1, 32.0, 25.6, 25.4, 16.0, 24.1, 23.8, 23.8, 23.6, 22.3, 22.9, 22.1, 23.4, 23.4, 22.7, 22.5, 23.3, 21.8, 20.9, 24.8, 18.1, 15.9, 31.5, 22.0, 19.1], "backgroundColor": "rgba(41,128,185,0.8)", "borderColor": "#2980b9", "borderWidth": 1, "type": "bar"}, {"label": "Noodles", "data": [25.9, 25.6, 26.8, 27.4, 26.6, 22.7, 23.0, 28.0, 26.7, 30.3, 25.7, 29.2, 23.7, 19.5, 25.6, 29.9, 34.5, 22.3, 18.6, 25.6, 22.5, 28.5, 22.7, 28.7, 27.3, 26.5, 26.6, 25.8, 26.5, 27.0, 26.0, 26.1, 26.2, 26.2, 27.0, 28.2, 28.7, 34.5, 26.8, 23.1, 22.9, 23.3], "backgroundColor": "rgba(243,156,18,0.8)", "borderColor": "#f39c12", "borderWidth": 1, "type": "bar"}, {"label": "Mango Juice", "data": [21.5, 24.4, 22.4, 24.5, 20.0, 21.1, 22.6, 20.6, 26.3, 22.9, 26.4, 26.2, 10.1, 24.6, 18.9, 17.6, 18.8, 15.5, 18.7, 20.5, 26.6, 32.5, 23.8, 23.3, 18.6, 19.4, 20.3, 19.4, 20.2, 20.4, 21.5, 21.1, 21.7, 22.2, 22.8, 21.7, 14.5, 13.5, 25.9, 15.4, 15.9, 21.4], "backgroundColor": "rgba(39,174,96,0.8)", "borderColor": "#27ae60", "borderWidth": 1, "type": "bar"}] },
+  options:{ responsive:true, animation:false,
+    plugins:{legend:{position:'top'}},
+    scales:{
+      x:{stacked:true, ticks:{maxTicksLimit:18,maxRotation:45}},
+      y:{stacked:true, max:100, title:{display:true,text:'% of Total Units Sold'}}
+    }
+  }
+});
+
+// ── Chart 5b: Absolute Units Side by Side ─────────────────────────────
+const absProd = [{"label": "Chips", "data": [6961.0, 3673.0, 3778.0, 3594.0, 4913.0, 5369.0, 4816.0, 4998.0, 2964.0, 4964.0, 5768.0, 7947.0, 4392.0, 3787.0, 5839.0, 4928.0, 4208.0, 6247.0, 5897.0, 4363.0, 4581.0, 4677.0, 6673.0, 9029.0, 10166.0, 12526.0, 15092.0, 15462.0, 18520.0, 15934.0, 15452.0, 17285.0, 17625.0, 18934.0, 19933.0, 21626.0, 4882.0, 4491.0, 5184.0, 4739.0, 8950.0, 6861.0], "type": "bar", "backgroundColor": "rgba(231,76,60,0.75)", "borderColor": "#e74c3c", "borderWidth": 1, "yAxisID": "y"}, {"label": "Biscuits", "data": [5609.0, 1978.0, 3350.0, 3367.0, 3159.0, 3137.0, 3009.0, 3390.0, 3712.0, 3987.0, 4624.0, 5170.0, 3878.0, 3632.0, 3989.0, 4371.0, 2871.0, 4214.0, 6135.0, 3930.0, 4554.0, 3247.0, 5453.0, 8875.0, 7962.0, 9676.0, 10928.0, 11137.0, 13161.0, 12775.0, 12405.0, 13027.0, 13396.0, 15657.0, 15357.0, 15477.0, 3769.0, 2402.0, 2624.0, 4966.0, 5025.0, 3606.0], "type": "bar", "backgroundColor": "rgba(41,128,185,0.75)", "borderColor": "#2980b9", "borderWidth": 1, "yAxisID": "y"}, {"label": "Noodles", "data": [6179.0, 2890.0, 3767.0, 3973.0, 4034.0, 3446.0, 3301.0, 4561.0, 3803.0, 5803.0, 5569.0, 8612.0, 2963.0, 2592.0, 4529.0, 5284.0, 5221.0, 3747.0, 3562.0, 3933.0, 4038.0, 5777.0, 5138.0, 10684.0, 9125.0, 10860.0, 13042.0, 12520.0, 15727.0, 14724.0, 13777.0, 14970.0, 15586.0, 17555.0, 19016.0, 20832.0, 4362.0, 4577.0, 4415.0, 3649.0, 5242.0, 4402.0], "type": "bar", "backgroundColor": "rgba(243,156,18,0.75)", "borderColor": "#f39c12", "borderWidth": 1, "yAxisID": "y"}, {"label": "Mango Juice", "data": [5139.0, 2752.0, 3147.0, 3555.0, 3031.0, 3204.0, 3246.0, 3351.0, 3740.0, 4376.0, 5725.0, 7719.0, 1261.0, 3264.0, 3346.0, 3109.0, 2839.0, 2614.0, 3581.0, 3150.0, 4772.0, 6600.0, 5403.0, 8667.0, 6210.0, 7971.0, 9922.0, 9443.0, 12021.0, 11109.0, 11389.0, 12140.0, 12948.0, 14911.0, 16048.0, 16065.0, 2200.0, 1786.0, 4269.0, 2427.0, 3639.0, 4060.0], "type": "bar", "backgroundColor": "rgba(39,174,96,0.75)", "borderColor": "#27ae60", "borderWidth": 1, "yAxisID": "y"}];
+new Chart('absoluteUnits', {
+  type:'bar',
+  data:{ labels, datasets:absProd },
+  options:{ responsive:true, animation:false,
+    plugins:{legend:{position:'top'}},
+    scales:{
+      x:{ticks:{maxTicksLimit:18,maxRotation:45}},
+      y:{title:{display:true,text:'Total Units Sold / Month'}}
+    }
+  }
+});
+</script>
+</body>
+</html>
