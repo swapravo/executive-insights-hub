@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Yearly Demand Growth</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background:#f8f9fa; color:#333; }
+        h2 { text-align: center; color: #2c3e50; }
+        .chart-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 80%; margin: 0 auto; }
+        p.desc { text-align: center; color: #7f8c8d; }
+    </style>
+</head>
+<body>
+    <h2>Demand Growth Over Time (Month-by-Month)</h2>
+    <p class="desc">Average Daily Units Sold for each product across the entire year.</p>
+    
+    <div class="chart-container">
+        <canvas id="growthChart"></canvas>
+    </div>
+
+    <script>
+        new Chart(document.getElementById('growthChart'), {
+            type: 'line',
+            data: {
+                labels: ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12"],
+                datasets: [{"label": "Chips 100g", "data": [420.80645161290323, 447.42857142857144, 489.16129032258067, 517.9, 577.9032258064516, 558.9333333333333, 526.3548387096774, 565.258064516129, 581.4666666666667, 654.8387096774194, 700.2, 777.6451612903226], "borderColor": "#e74c3c", "backgroundColor": "#e74c3c", "borderWidth": 3, "fill": false, "tension": 0.1, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Butter Biscuits 200g", "data": [320.9032258064516, 338.0, 375.0967741935484, 394.1333333333333, 435.93548387096774, 423.06666666666666, 399.83870967741933, 432.06451612903226, 443.93333333333334, 500.3225806451613, 537.4666666666667, 602.0], "borderColor": "#2980b9", "backgroundColor": "#2980b9", "borderWidth": 3, "fill": false, "tension": 0.1, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Instant Noodles Pack", "data": [376.5483870967742, 395.4642857142857, 431.19354838709677, 453.53333333333336, 505.51612903225805, 491.1666666666667, 463.2258064516129, 499.4193548387097, 512.7666666666667, 582.8387096774194, 630.5666666666667, 705.8709677419355], "borderColor": "#f39c12", "backgroundColor": "#f39c12", "borderWidth": 3, "fill": false, "tension": 0.1, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Mango Juice 1L", "data": [264.2258064516129, 287.25, 322.258064516129, 346.3666666666667, 389.5483870967742, 386.6333333333333, 369.38709677419354, 410.03225806451616, 429.5, 499.93548387096774, 540.6, 609.3870967741935], "borderColor": "#27ae60", "backgroundColor": "#27ae60", "borderWidth": 3, "fill": false, "tension": 0.1, "pointRadius": 5, "pointHoverRadius": 7}]
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    y: { 
+                        beginAtZero: false, 
+                        title: { display: true, text: 'Average Daily Units Sold' } 
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

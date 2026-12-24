@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weekly Demand Growth</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background:#f8f9fa; color:#333; }
+        h2 { text-align: center; color: #2c3e50; }
+        .chart-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 80%; margin: 0 auto; }
+        p.desc { text-align: center; color: #7f8c8d; }
+    </style>
+</head>
+<body>
+    <h2>Demand Growth Over Time (Week-by-Week)</h2>
+    <p class="desc">Average Daily Units Sold for each product as the month progresses.</p>
+    
+    <div class="chart-container">
+        <canvas id="growthChart"></canvas>
+    </div>
+
+    <script>
+        new Chart(document.getElementById('growthChart'), {
+            type: 'line',
+            data: {
+                labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
+                datasets: [{"label": "Chips 100g", "data": [502.98809523809524, 547.8690476190476, 594.5238095238095, 625.8928571428571], "borderColor": "#e74c3c", "backgroundColor": "#e74c3c", "borderWidth": 3, "fill": false, "tension": 0.1, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Butter Biscuits 200g", "data": [386.1904761904762, 415.1309523809524, 451.5238095238095, 479.92857142857144], "borderColor": "#2980b9", "backgroundColor": "#2980b9", "borderWidth": 3, "fill": false, "tension": 0.1, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Instant Noodles Pack", "data": [449.75, 478.8333333333333, 525.5714285714286, 558.4285714285714], "borderColor": "#f39c12", "backgroundColor": "#f39c12", "borderWidth": 3, "fill": false, "tension": 0.1, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Mango Juice 1L", "data": [355.98809523809524, 382.07142857142856, 422.6190476190476, 454.6904761904762], "borderColor": "#27ae60", "backgroundColor": "#27ae60", "borderWidth": 3, "fill": false, "tension": 0.1, "pointRadius": 5, "pointHoverRadius": 7}]
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    y: { 
+                        beginAtZero: false, 
+                        title: { display: true, text: 'Average Daily Units Sold' } 
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

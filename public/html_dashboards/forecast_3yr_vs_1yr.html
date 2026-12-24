@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>3-Year vs 1-Year Forecast Accuracy</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body { font-family:'Segoe UI',Arial,sans-serif; background:#f8f9fa; padding:24px; color:#222; }
+        h1 { text-align:center; color:#2c3e50; margin-bottom:4px; }
+        .subtitle { text-align:center; color:#666; font-size:.95rem; margin-bottom:20px; }
+        .chart-box { background:#fff; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.09); width:88%; margin:0 auto 40px auto; padding:24px; }
+        h3 { text-align:center; margin-top:0; color:#2c3e50; }
+        .insight { background:#eaf3fb; border-left:4px solid #2980b9; border-radius:4px; padding:12px 18px; font-size:.88rem; color:#1a3a4a; line-height:1.7; width:85%; margin:0 auto 24px auto; }
+        .badges { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:16px; }
+        .badge { padding:5px 14px; border-radius:20px; font-size:.82rem; background:#f0f0f0; border:1px solid #ccc; }
+        .grey { background:#f0f0f0; border:1px solid #ccc; }
+        .legend-key { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; font-size:.85rem; margin-bottom:20px; }
+        .leg { display:flex; align-items:center; gap:8px; }
+        .lsolid { width:32px; height:3px; border-radius:2px; }
+        .ldash-green { width:32px; height:0; border-top:3px dashed #27ae60; }
+        .ldash-grey  { width:32px; height:0; border-top:3px dashed #95a5a6; }
+    </style>
+</head>
+<body>
+    <h1>Does More Data = Better Forecast?</h1>
+    <p class="subtitle">3-Year Model (2023–2025) vs Original 1-Year Model (2025 only) &nbsp;|&nbsp; Compared against Jan–Jun 2026 actuals</p>
+
+    <div class="insight">
+        📐 <strong>3-Year Methodology improvements:</strong>
+        <ol style="margin:6px 0 0 16px; line-height:1.9;">
+            <li><strong>36-month linear regression</strong> (vs 12-month) — much more stable trend estimate, less influenced by any single year's anomaly.</li>
+            <li><strong>Proper seasonal index</strong> — calculated by averaging each calendar month's ratio vs its trend-fitted value across all 3 years. 3 data points per month (vs 1) makes the seasonality signal far more reliable.</li>
+            <li><strong>No artificial anchoring to Dec 2025</strong> — the trend is continuous across 36 months, so the forecast follows the real multi-year trajectory rather than extrapolating from one year's endpoint.</li>
+        </ol>
+    </div>
+
+    <div class="legend-key">
+        <div class="leg"><span class="lsolid" style="background:#555;"></span> Actual Sales</div>
+        <div class="leg"><span class="ldash-green"></span> 3-Year Forecast (New)</div>
+        <div class="leg"><span class="ldash-grey"></span> 1-Year Forecast (Old)</div>
+        <div class="leg"><span class="lsolid" style="background:#27ae60; opacity:.5;"></span> 3-Yr Error band</div>
+        <div class="leg"><span class="lsolid" style="background:#e74c3c; opacity:.5;"></span> 1-Yr Error band</div>
+    </div>
+
+    
+    <div class="chart-box">
+        <h3>Chips 100g</h3>
+        <div class="badges">
+            <span class="badge grey">1-Year Forecast MAPE: <strong>50.2%</strong></span>
+            <span class="badge" style="background:#27ae6022; border:1px solid #27ae60;">3-Year Forecast MAPE: <strong style="color:#27ae60;">7.4%</strong></span>
+            <span class="badge" style="background:#2c3e5022; border:1px solid #2c3e50;">Error Reduction: <strong>↓42.8pp</strong></span>
+        </div>
+        <canvas id="chart_0" height="100"></canvas>
+    </div>
+    
+    <div class="chart-box">
+        <h3>Butter Biscuits 200g</h3>
+        <div class="badges">
+            <span class="badge grey">1-Year Forecast MAPE: <strong>54.0%</strong></span>
+            <span class="badge" style="background:#27ae6022; border:1px solid #27ae60;">3-Year Forecast MAPE: <strong style="color:#27ae60;">8.4%</strong></span>
+            <span class="badge" style="background:#2c3e5022; border:1px solid #2c3e50;">Error Reduction: <strong>↓45.6pp</strong></span>
+        </div>
+        <canvas id="chart_1" height="100"></canvas>
+    </div>
+    
+    <div class="chart-box">
+        <h3>Instant Noodles Pack</h3>
+        <div class="badges">
+            <span class="badge grey">1-Year Forecast MAPE: <strong>56.2%</strong></span>
+            <span class="badge" style="background:#27ae6022; border:1px solid #27ae60;">3-Year Forecast MAPE: <strong style="color:#27ae60;">8.7%</strong></span>
+            <span class="badge" style="background:#2c3e5022; border:1px solid #2c3e50;">Error Reduction: <strong>↓47.4pp</strong></span>
+        </div>
+        <canvas id="chart_2" height="100"></canvas>
+    </div>
+    
+    <div class="chart-box">
+        <h3>Mango Juice 1L</h3>
+        <div class="badges">
+            <span class="badge grey">1-Year Forecast MAPE: <strong>83.1%</strong></span>
+            <span class="badge" style="background:#27ae6022; border:1px solid #27ae60;">3-Year Forecast MAPE: <strong style="color:#27ae60;">13.5%</strong></span>
+            <span class="badge" style="background:#2c3e5022; border:1px solid #2c3e50;">Error Reduction: <strong>↓69.6pp</strong></span>
+        </div>
+        <canvas id="chart_3" height="100"></canvas>
+    </div>
+    
+    <script>
+    (function() {
+        var shadingPlugin = {
+            id: 'shading_0',
+            beforeDraw(chart) {
+                var ctx = chart.ctx;
+                var xs = chart.scales.x, ys = chart.scales.y;
+                var sx = xs.getPixelForValue(35);
+                var ex = xs.getPixelForValue(xs.max);
+                ctx.save();
+                ctx.fillStyle = 'rgba(200,220,255,0.18)';
+                ctx.fillRect(sx, ys.top, ex-sx, ys.bottom-ys.top);
+                // Label
+                ctx.fillStyle = 'rgba(41,128,185,0.5)';
+                ctx.font = '11px sans-serif';
+                ctx.fillText('← Forecast Window →', sx+8, ys.top+16);
+                ctx.restore();
+            }
+        };
+        new Chart(document.getElementById('chart_0').getContext('2d'), {
+            plugins: [shadingPlugin],
+            type: 'line',
+            data: {
+                labels: ["Jan 2023", "Feb 2023", "Mar 2023", "Apr 2023", "May 2023", "Jun 2023", "Jul 2023", "Aug 2023", "Sep 2023", "Oct 2023", "Nov 2023", "Dec 2023", "Jan 2024", "Feb 2024", "Mar 2024", "Apr 2024", "May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026"],
+                datasets: [
+                    {
+                        label: 'Actual Sales',
+                        data: [371.7, 389.4, 427.2, 452.2, 497.2, 484.2, 456.7, 489.7, 511.1, 569.9, 618.6, 684.6, 402.7, 421.6, 467.0, 498.2, 549.0, 536.1, 499.4, 546.8, 550.8, 621.0, 679.5, 738.7, 420.8, 447.4, 489.2, 517.9, 577.9, 558.9, 526.4, 565.3, 581.5, 654.8, 700.2, 777.6, 472.0, 492.0, 534.7, 570.1, 645.3, 608.6],
+                        borderColor: '#e74c3c',
+                        borderWidth: 2.5,
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 2,
+                        order: 1
+                    },
+                    {
+                        label: '3-Year Forecast (NEW)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 777.6, 504.7, 529.8, 581.1, 615.4, 678.7, 658.7],
+                        borderColor: '#27ae60',
+                        borderWidth: 2.5,
+                        borderDash: [6,3],
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointStyle: 'triangle',
+                        order: 2
+                    },
+                    {
+                        label: '1-Year Forecast (OLD)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 777.6, 790.9, 804.2, 817.5, 830.8, 844.1, 857.4],
+                        borderColor: '#95a5a6',
+                        borderWidth: 2,
+                        borderDash: [4,4],
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointStyle: 'rect',
+                        order: 3
+                    },
+                    {
+                        label: '3-Yr Error (+ over / - under)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 32.7, 37.8, 46.4, 45.3, 33.4, 50.1],
+                        borderColor: '#27ae60',
+                        backgroundColor: 'rgba(39,174,96,0.15)',
+                        borderWidth: 1.5,
+                        borderDash: [2,2],
+                        fill: true,
+                        pointRadius: 3,
+                        order: 4,
+                        yAxisID: 'yErr'
+                    },
+                    {
+                        label: '1-Yr Error (+ over / - under)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 318.9, 312.2, 282.8, 260.7, 198.8, 248.8],
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231,76,60,0.10)',
+                        borderWidth: 1.5,
+                        borderDash: [2,2],
+                        fill: true,
+                        pointRadius: 3,
+                        order: 5,
+                        yAxisID: 'yErr'
+                    }
+                ]
+            },
+            options: {
+                responsive: true, animation: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: true, position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ctx.parsed.y !== null ? ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + (ctx.dataset.yAxisID === 'yErr' ? ' units err' : ' units/day') : null
+                        }
+                    }
+                },
+                scales: {
+                    x: { ticks: { maxTicksLimit: 22, maxRotation: 45 }, title: { display:true, text:'Month' } },
+                    y: { position:'left', title: { display:true, text:'Avg Daily Units Sold' } },
+                    yErr: { position:'right', title: { display:true, text:'Error (units/day)' }, grid: { drawOnChartArea:false }, ticks: { color:'#666' } }
+                }
+            }
+        });
+    })();
+    
+    (function() {
+        var shadingPlugin = {
+            id: 'shading_1',
+            beforeDraw(chart) {
+                var ctx = chart.ctx;
+                var xs = chart.scales.x, ys = chart.scales.y;
+                var sx = xs.getPixelForValue(35);
+                var ex = xs.getPixelForValue(xs.max);
+                ctx.save();
+                ctx.fillStyle = 'rgba(200,220,255,0.18)';
+                ctx.fillRect(sx, ys.top, ex-sx, ys.bottom-ys.top);
+                // Label
+                ctx.fillStyle = 'rgba(41,128,185,0.5)';
+                ctx.font = '11px sans-serif';
+                ctx.fillText('← Forecast Window →', sx+8, ys.top+16);
+                ctx.restore();
+            }
+        };
+        new Chart(document.getElementById('chart_1').getContext('2d'), {
+            plugins: [shadingPlugin],
+            type: 'line',
+            data: {
+                labels: ["Jan 2023", "Feb 2023", "Mar 2023", "Apr 2023", "May 2023", "Jun 2023", "Jul 2023", "Aug 2023", "Sep 2023", "Oct 2023", "Nov 2023", "Dec 2023", "Jan 2024", "Feb 2024", "Mar 2024", "Apr 2024", "May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026"],
+                datasets: [
+                    {
+                        label: 'Actual Sales',
+                        data: [278.5, 293.0, 328.0, 343.7, 375.1, 369.7, 347.6, 372.9, 384.2, 433.6, 492.4, 525.6, 304.8, 321.7, 359.3, 370.8, 413.5, 407.0, 376.3, 414.3, 425.0, 481.0, 524.6, 573.4, 320.9, 338.0, 375.1, 394.1, 435.9, 423.1, 399.8, 432.1, 443.9, 500.3, 537.5, 602.0, 359.2, 374.1, 411.7, 431.4, 479.1, 451.8],
+                        borderColor: '#2980b9',
+                        borderWidth: 2.5,
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 2,
+                        order: 1
+                    },
+                    {
+                        label: '3-Year Forecast (NEW)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 602.0, 383.4, 403.0, 448.4, 466.8, 514.1, 502.8],
+                        borderColor: '#27ae60',
+                        borderWidth: 2.5,
+                        borderDash: [6,3],
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointStyle: 'triangle',
+                        order: 2
+                    },
+                    {
+                        label: '1-Year Forecast (OLD)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 602.0, 612.5, 622.9, 633.4, 643.8, 654.3, 664.7],
+                        borderColor: '#95a5a6',
+                        borderWidth: 2,
+                        borderDash: [4,4],
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointStyle: 'rect',
+                        order: 3
+                    },
+                    {
+                        label: '3-Yr Error (+ over / - under)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 24.2, 28.9, 36.7, 35.4, 35.0, 51.0],
+                        borderColor: '#27ae60',
+                        backgroundColor: 'rgba(39,174,96,0.15)',
+                        borderWidth: 1.5,
+                        borderDash: [2,2],
+                        fill: true,
+                        pointRadius: 3,
+                        order: 4,
+                        yAxisID: 'yErr'
+                    },
+                    {
+                        label: '1-Yr Error (+ over / - under)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 253.3, 248.8, 221.7, 212.4, 175.2, 212.9],
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231,76,60,0.10)',
+                        borderWidth: 1.5,
+                        borderDash: [2,2],
+                        fill: true,
+                        pointRadius: 3,
+                        order: 5,
+                        yAxisID: 'yErr'
+                    }
+                ]
+            },
+            options: {
+                responsive: true, animation: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: true, position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ctx.parsed.y !== null ? ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + (ctx.dataset.yAxisID === 'yErr' ? ' units err' : ' units/day') : null
+                        }
+                    }
+                },
+                scales: {
+                    x: { ticks: { maxTicksLimit: 22, maxRotation: 45 }, title: { display:true, text:'Month' } },
+                    y: { position:'left', title: { display:true, text:'Avg Daily Units Sold' } },
+                    yErr: { position:'right', title: { display:true, text:'Error (units/day)' }, grid: { drawOnChartArea:false }, ticks: { color:'#666' } }
+                }
+            }
+        });
+    })();
+    
+    (function() {
+        var shadingPlugin = {
+            id: 'shading_2',
+            beforeDraw(chart) {
+                var ctx = chart.ctx;
+                var xs = chart.scales.x, ys = chart.scales.y;
+                var sx = xs.getPixelForValue(35);
+                var ex = xs.getPixelForValue(xs.max);
+                ctx.save();
+                ctx.fillStyle = 'rgba(200,220,255,0.18)';
+                ctx.fillRect(sx, ys.top, ex-sx, ys.bottom-ys.top);
+                // Label
+                ctx.fillStyle = 'rgba(41,128,185,0.5)';
+                ctx.font = '11px sans-serif';
+                ctx.fillText('← Forecast Window →', sx+8, ys.top+16);
+                ctx.restore();
+            }
+        };
+        new Chart(document.getElementById('chart_2').getContext('2d'), {
+            plugins: [shadingPlugin],
+            type: 'line',
+            data: {
+                labels: ["Jan 2023", "Feb 2023", "Mar 2023", "Apr 2023", "May 2023", "Jun 2023", "Jul 2023", "Aug 2023", "Sep 2023", "Oct 2023", "Nov 2023", "Dec 2023", "Jan 2024", "Feb 2024", "Mar 2024", "Apr 2024", "May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026"],
+                datasets: [
+                    {
+                        label: 'Actual Sales',
+                        data: [330.4, 343.7, 377.0, 399.6, 434.6, 430.2, 402.1, 436.8, 449.6, 506.3, 572.0, 624.4, 360.1, 375.9, 421.4, 428.3, 473.2, 465.7, 434.7, 483.9, 490.0, 570.1, 619.4, 672.3, 376.5, 395.5, 431.2, 453.5, 505.5, 491.2, 463.2, 499.4, 512.8, 582.8, 630.6, 705.9, 418.3, 428.8, 469.8, 498.7, 555.2, 530.1],
+                        borderColor: '#f39c12',
+                        borderWidth: 2.5,
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 2,
+                        order: 1
+                    },
+                    {
+                        label: '3-Year Forecast (NEW)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 705.9, 451.8, 470.8, 518.1, 538.8, 592.3, 580.4],
+                        borderColor: '#27ae60',
+                        borderWidth: 2.5,
+                        borderDash: [6,3],
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointStyle: 'triangle',
+                        order: 2
+                    },
+                    {
+                        label: '1-Year Forecast (OLD)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 705.9, 718.2, 730.5, 742.8, 755.2, 767.5, 779.8],
+                        borderColor: '#95a5a6',
+                        borderWidth: 2,
+                        borderDash: [4,4],
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointStyle: 'rect',
+                        order: 3
+                    },
+                    {
+                        label: '3-Yr Error (+ over / - under)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 33.5, 42.0, 48.3, 40.1, 37.1, 50.3],
+                        borderColor: '#27ae60',
+                        backgroundColor: 'rgba(39,174,96,0.15)',
+                        borderWidth: 1.5,
+                        borderDash: [2,2],
+                        fill: true,
+                        pointRadius: 3,
+                        order: 4,
+                        yAxisID: 'yErr'
+                    },
+                    {
+                        label: '1-Yr Error (+ over / - under)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 299.9, 301.7, 273.0, 256.5, 212.3, 249.7],
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231,76,60,0.10)',
+                        borderWidth: 1.5,
+                        borderDash: [2,2],
+                        fill: true,
+                        pointRadius: 3,
+                        order: 5,
+                        yAxisID: 'yErr'
+                    }
+                ]
+            },
+            options: {
+                responsive: true, animation: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: true, position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ctx.parsed.y !== null ? ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + (ctx.dataset.yAxisID === 'yErr' ? ' units err' : ' units/day') : null
+                        }
+                    }
+                },
+                scales: {
+                    x: { ticks: { maxTicksLimit: 22, maxRotation: 45 }, title: { display:true, text:'Month' } },
+                    y: { position:'left', title: { display:true, text:'Avg Daily Units Sold' } },
+                    yErr: { position:'right', title: { display:true, text:'Error (units/day)' }, grid: { drawOnChartArea:false }, ticks: { color:'#666' } }
+                }
+            }
+        });
+    })();
+    
+    (function() {
+        var shadingPlugin = {
+            id: 'shading_3',
+            beforeDraw(chart) {
+                var ctx = chart.ctx;
+                var xs = chart.scales.x, ys = chart.scales.y;
+                var sx = xs.getPixelForValue(35);
+                var ex = xs.getPixelForValue(xs.max);
+                ctx.save();
+                ctx.fillStyle = 'rgba(200,220,255,0.18)';
+                ctx.fillRect(sx, ys.top, ex-sx, ys.bottom-ys.top);
+                // Label
+                ctx.fillStyle = 'rgba(41,128,185,0.5)';
+                ctx.font = '11px sans-serif';
+                ctx.fillText('← Forecast Window →', sx+8, ys.top+16);
+                ctx.restore();
+            }
+        };
+        new Chart(document.getElementById('chart_3').getContext('2d'), {
+            plugins: [shadingPlugin],
+            type: 'line',
+            data: {
+                labels: ["Jan 2023", "Feb 2023", "Mar 2023", "Apr 2023", "May 2023", "Jun 2023", "Jul 2023", "Aug 2023", "Sep 2023", "Oct 2023", "Nov 2023", "Dec 2023", "Jan 2024", "Feb 2024", "Mar 2024", "Apr 2024", "May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026"],
+                datasets: [
+                    {
+                        label: 'Actual Sales',
+                        data: [231.0, 252.0, 282.0, 308.2, 340.3, 342.7, 322.4, 356.5, 374.8, 435.1, 491.4, 539.7, 253.2, 272.7, 313.7, 328.2, 369.6, 363.7, 347.3, 396.4, 406.8, 482.6, 534.3, 581.7, 264.2, 287.2, 322.3, 346.4, 389.5, 386.6, 369.4, 410.0, 429.5, 499.9, 540.6, 609.4, 295.0, 314.6, 351.7, 373.5, 427.5, 420.7],
+                        borderColor: '#27ae60',
+                        borderWidth: 2.5,
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 2,
+                        order: 1
+                    },
+                    {
+                        label: '3-Year Forecast (NEW)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 609.4, 330.8, 357.8, 403.1, 430.6, 479.6, 475.7],
+                        borderColor: '#27ae60',
+                        borderWidth: 2.5,
+                        borderDash: [6,3],
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointStyle: 'triangle',
+                        order: 2
+                    },
+                    {
+                        label: '1-Year Forecast (OLD)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 609.4, 623.0, 636.6, 650.2, 663.8, 677.4, 691.0],
+                        borderColor: '#95a5a6',
+                        borderWidth: 2,
+                        borderDash: [4,4],
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointStyle: 'rect',
+                        order: 3
+                    },
+                    {
+                        label: '3-Yr Error (+ over / - under)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 35.8, 43.2, 51.4, 57.1, 52.1, 55.0],
+                        borderColor: '#27ae60',
+                        backgroundColor: 'rgba(39,174,96,0.15)',
+                        borderWidth: 1.5,
+                        borderDash: [2,2],
+                        fill: true,
+                        pointRadius: 3,
+                        order: 4,
+                        yAxisID: 'yErr'
+                    },
+                    {
+                        label: '1-Yr Error (+ over / - under)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 328.0, 322.0, 298.5, 290.3, 249.9, 270.3],
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231,76,60,0.10)',
+                        borderWidth: 1.5,
+                        borderDash: [2,2],
+                        fill: true,
+                        pointRadius: 3,
+                        order: 5,
+                        yAxisID: 'yErr'
+                    }
+                ]
+            },
+            options: {
+                responsive: true, animation: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: true, position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ctx.parsed.y !== null ? ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + (ctx.dataset.yAxisID === 'yErr' ? ' units err' : ' units/day') : null
+                        }
+                    }
+                },
+                scales: {
+                    x: { ticks: { maxTicksLimit: 22, maxRotation: 45 }, title: { display:true, text:'Month' } },
+                    y: { position:'left', title: { display:true, text:'Avg Daily Units Sold' } },
+                    yErr: { position:'right', title: { display:true, text:'Error (units/day)' }, grid: { drawOnChartArea:false }, ticks: { color:'#666' } }
+                }
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

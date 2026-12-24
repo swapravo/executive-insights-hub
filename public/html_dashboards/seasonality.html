@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Seasonality Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body { font-family:'Segoe UI',Arial,sans-serif; background:#f8f9fa; padding:24px; color:#222; }
+        h1 { text-align:center; color:#2c3e50; }
+        .subtitle { text-align:center; color:#666; font-size:.95rem; margin-bottom:30px; }
+        .chart-box { background:#fff; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.09); width:85%; margin:0 auto 40px auto; padding:24px; }
+        h3 { text-align:center; margin-top:0; color:#2c3e50; font-size:1.2rem; }
+        p.desc { text-align:center; color:#7f8c8d; font-size:.88rem; margin-bottom:16px; }
+        .insight { background:#fff8e1; border-left:4px solid #f39c12; border-radius:4px; padding:12px 18px; font-size:.88rem; color:#4a3700; line-height:1.7; width:83%; margin:0 auto 30px auto; }
+        table.heatmap { border-collapse:collapse; width:100%; font-size:.8rem; }
+        table.heatmap th, table.heatmap td { border:1px solid #ddd; padding:8px; text-align:center; }
+        table.heatmap th { background:#2c3e50; color:#fff; }
+    </style>
+</head>
+<body>
+    <h1>Seasonality Analysis</h1>
+    <p class="subtitle">How month of year and day of week shape your product demand</p>
+
+    <div class="insight">
+        🌦️ <strong>Seasonality</strong> refers to predictable, repeating patterns in demand tied to time — such as higher sales every weekend, or a consistent spike every summer month.
+        Understanding seasonality lets you plan inventory, staffing, and ad budgets <em>before</em> the spike hits, not after.
+    </div>
+
+    <!-- Chart 1: Monthly seasonality -->
+    <div class="chart-box">
+        <h3>Monthly Seasonality — Average Daily Units Sold per Month</h3>
+        <p class="desc">Which months of the year consistently drive more or fewer sales?</p>
+        <canvas id="monthlyChart"></canvas>
+    </div>
+
+    <!-- Chart 2: Day of week seasonality -->
+    <div class="chart-box">
+        <h3>Day-of-Week Seasonality — Average Units Sold per Weekday</h3>
+        <p class="desc">Which days of the week are consistently your strongest and weakest?</p>
+        <canvas id="dowChart"></canvas>
+    </div>
+
+    <script>
+        // Monthly chart
+        new Chart(document.getElementById('monthlyChart'), {
+            type: 'line',
+            data: {
+                labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+                datasets: [{"label": "Chips 100g", "data": [140.2688172043011, 149.14285714285714, 163.05376344086022, 172.63333333333333, 192.63440860215053, 186.3111111111111, 175.4516129032258, 188.41935483870967, 193.82222222222222, 218.27956989247312, 233.4, 259.21505376344084], "borderColor": "#e74c3c", "backgroundColor": "#e74c3c", "borderWidth": 2.5, "fill": false, "tension": 0.3, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Butter Biscuits 200g", "data": [106.96774193548387, 112.66666666666667, 125.03225806451613, 131.37777777777777, 145.31182795698925, 141.0222222222222, 133.27956989247312, 144.0215053763441, 147.9777777777778, 166.7741935483871, 179.15555555555557, 200.66666666666666], "borderColor": "#2980b9", "backgroundColor": "#2980b9", "borderWidth": 2.5, "fill": false, "tension": 0.3, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Instant Noodles Pack", "data": [125.51612903225806, 131.82142857142858, 143.7311827956989, 151.17777777777778, 168.50537634408602, 163.72222222222223, 154.40860215053763, 166.4731182795699, 170.92222222222222, 194.27956989247312, 210.1888888888889, 235.29032258064515], "borderColor": "#f39c12", "backgroundColor": "#f39c12", "borderWidth": 2.5, "fill": false, "tension": 0.3, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Mango Juice 1L", "data": [88.0752688172043, 95.75, 107.41935483870968, 115.45555555555555, 129.8494623655914, 128.87777777777777, 123.12903225806451, 136.67741935483872, 143.16666666666666, 166.6451612903226, 180.2, 203.1290322580645], "borderColor": "#27ae60", "backgroundColor": "#27ae60", "borderWidth": 2.5, "fill": false, "tension": 0.3, "pointRadius": 5, "pointHoverRadius": 7}]
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { display: true, position: 'top' } },
+                scales: {
+                    x: { title: { display: true, text: 'Month' } },
+                    y: { title: { display: true, text: 'Avg Daily Units Sold' } }
+                }
+            }
+        });
+
+        // Day of week chart
+        new Chart(document.getElementById('dowChart'), {
+            type: 'radar',
+            data: {
+                labels: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+                datasets: [{"label": "Chips 100g", "data": [171.05128205128204, 175.14102564102564, 182.64779874213838, 186.14102564102564, 198.91666666666666, 216.4102564102564, 197.2948717948718], "borderColor": "#e74c3c", "backgroundColor": "rgba(231,76,60,0.15)", "borderWidth": 2.5, "fill": true, "tension": 0.3, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Butter Biscuits 200g", "data": [130.87820512820514, 133.93589743589743, 140.18867924528303, 146.55128205128204, 156.50641025641025, 159.23717948717947, 145.85897435897436], "borderColor": "#2980b9", "backgroundColor": "rgba(41,128,185,0.15)", "borderWidth": 2.5, "fill": true, "tension": 0.3, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Instant Noodles Pack", "data": [146.23717948717947, 150.14102564102564, 163.65408805031447, 170.21794871794873, 181.90384615384616, 190.74358974358975, 174.83333333333334], "borderColor": "#f39c12", "backgroundColor": "rgba(243,156,18,0.15)", "borderWidth": 2.5, "fill": true, "tension": 0.3, "pointRadius": 5, "pointHoverRadius": 7}, {"label": "Mango Juice 1L", "data": [122.08974358974359, 124.3076923076923, 126.062893081761, 133.07692307692307, 146.65384615384616, 153.32051282051282, 140.42307692307693], "borderColor": "#27ae60", "backgroundColor": "rgba(39,174,96,0.15)", "borderWidth": 2.5, "fill": true, "tension": 0.3, "pointRadius": 5, "pointHoverRadius": 7}]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: true, position: 'top' } },
+                scales: {
+                    r: { ticks: { display: false }, pointLabels: { font: { size: 13 } } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

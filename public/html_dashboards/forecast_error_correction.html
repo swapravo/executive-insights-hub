@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Forecast Error Correction Methods</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body { font-family:'Segoe UI',Arial,sans-serif; background:#f8f9fa; padding:24px; color:#222; }
+        h1 { text-align:center; color:#2c3e50; margin-bottom:4px; }
+        .subtitle { text-align:center; color:#666; font-size:.95rem; margin-bottom:20px; }
+        .chart-box { background:#fff; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.09); width:92%; margin:0 auto 40px auto; padding:24px; }
+        h3 { text-align:center; margin-top:0; color:#2c3e50; }
+        .two-col { display:grid; grid-template-columns:1.4fr 1fr; gap:24px; align-items:start; }
+        .sub-label { text-align:center; color:#7f8c8d; font-size:.82rem; margin-bottom:6px; }
+        .badges { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:16px; }
+        .badge { padding:5px 14px; border-radius:20px; font-size:.82rem; }
+        .grey  { background:#f0f0f0; border:1px solid #ccc; }
+        .green { background:#d5f5e3; border:1px solid #27ae60; color:#1a5c35; }
+        .blue  { background:#d6eaf8; border:1px solid #2980b9; color:#1a3a50; }
+        .insight { background:#eaf3fb; border-left:4px solid #2980b9; border-radius:4px; padding:12px 18px; font-size:.88rem; color:#1a3a4a; line-height:1.7; width:88%; margin:0 auto 24px auto; }
+        table { width:92%; margin:0 auto 40px auto; border-collapse:collapse; font-size:.88rem; }
+        th, td { border:1px solid #ddd; padding:10px 14px; text-align:center; }
+        th { color:#fff; }
+        tr:hover { background:#f9f9f9; }
+        .method-box { background:#fff; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.09); width:92%; margin:0 auto 30px auto; padding:20px 28px; font-size:.88rem; line-height:1.8; }
+        .method-box h4 { margin:8px 0 4px 0; }
+    </style>
+</head>
+<body>
+    <h1>Forecast Error Correction: 4 Methods Compared</h1>
+    <p class="subtitle">All models trained on Jan 2023 – Dec 2025 only &nbsp;|&nbsp; Tested on Jan – Jun 2026 actuals</p>
+
+    <div class="insight">
+        🧪 <strong>What we implemented and tested:</strong>
+        <ol style="margin:6px 0 0 16px;">
+            <li><strong>3-Year Baseline</strong> — linear trend + sin/cos seasonality, no causal variables (our previous best)</li>
+            <li><strong>Bias-Corrected 3-Year</strong> — same model, but calibrated using its own holdout error on the last 6 months of 2025</li>
+            <li><strong>Causal Regression</strong> — adds actual Ad Spend and Promotion Rate as features alongside trend and seasonality</li>
+            <li><strong>Rolling Causal</strong> — re-trains the causal model each month as new 2026 actuals become available</li>
+            <li><strong>Ensemble</strong> — simple average of Models 2, 3, and 4</li>
+        </ol>
+    </div>
+
+    
+    <div class="chart-box">
+        <h3>Chips 100g</h3>
+        <div class="badges">
+            <span class="badge grey">Baseline MAPE: <strong>12.6%</strong></span>
+            <span class="badge green">Best: <strong>3-Year Baseline (12.6%)</strong></span>
+            <span class="badge blue">Error Reduction: <strong>↓0.0 pp</strong></span>
+        </div>
+        <div class="two-col">
+            <div>
+                <p class="sub-label">Predicted vs Actual — Jan to Jun 2026</p>
+                <canvas id="chart_0" height="180"></canvas>
+            </div>
+            <div>
+                <p class="sub-label">MAPE by Model (lower = better)</p>
+                <canvas id="mape_0" height="180"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chart-box">
+        <h3>Butter Biscuits 200g</h3>
+        <div class="badges">
+            <span class="badge grey">Baseline MAPE: <strong>12.3%</strong></span>
+            <span class="badge green">Best: <strong>Ensemble (All 3) (12.1%)</strong></span>
+            <span class="badge blue">Error Reduction: <strong>↓0.2 pp</strong></span>
+        </div>
+        <div class="two-col">
+            <div>
+                <p class="sub-label">Predicted vs Actual — Jan to Jun 2026</p>
+                <canvas id="chart_1" height="180"></canvas>
+            </div>
+            <div>
+                <p class="sub-label">MAPE by Model (lower = better)</p>
+                <canvas id="mape_1" height="180"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chart-box">
+        <h3>Instant Noodles Pack</h3>
+        <div class="badges">
+            <span class="badge grey">Baseline MAPE: <strong>13.3%</strong></span>
+            <span class="badge green">Best: <strong>Causal Regression (13.0%)</strong></span>
+            <span class="badge blue">Error Reduction: <strong>↓0.3 pp</strong></span>
+        </div>
+        <div class="two-col">
+            <div>
+                <p class="sub-label">Predicted vs Actual — Jan to Jun 2026</p>
+                <canvas id="chart_2" height="180"></canvas>
+            </div>
+            <div>
+                <p class="sub-label">MAPE by Model (lower = better)</p>
+                <canvas id="mape_2" height="180"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chart-box">
+        <h3>Mango Juice 1L</h3>
+        <div class="badges">
+            <span class="badge grey">Baseline MAPE: <strong>17.6%</strong></span>
+            <span class="badge green">Best: <strong>3-Year Baseline (17.6%)</strong></span>
+            <span class="badge blue">Error Reduction: <strong>↓0.0 pp</strong></span>
+        </div>
+        <div class="two-col">
+            <div>
+                <p class="sub-label">Predicted vs Actual — Jan to Jun 2026</p>
+                <canvas id="chart_3" height="180"></canvas>
+            </div>
+            <div>
+                <p class="sub-label">MAPE by Model (lower = better)</p>
+                <canvas id="mape_3" height="180"></canvas>
+            </div>
+        </div>
+    </div>
+    
+
+    <h3 style="text-align:center; color:#2c3e50; margin-bottom:16px;">📋 MAPE Summary — All Models vs All Products</h3>
+    <table>
+        <thead>
+            <tr>
+                <th style="background:#2c3e50;">Product</th>
+                <th style="background:#95a5a6;">3-Year Baseline</th><th style="background:#f39c12;">Bias-Corrected</th><th style="background:#2980b9;">Causal Regression</th><th style="background:#8e44ad;">Rolling Causal</th><th style="background:#27ae60;">Ensemble (All 3)</th>
+            </tr>
+        </thead>
+        <tbody><tr><td><strong>Chips 100g</strong></td><td style="background:#d5f5e3;font-weight:bold;">12.6%</td><td>12.7%</td><td>14.3%</td><td>13.2%</td><td>13.2%</td></tr><tr><td><strong>Butter Biscuits 200g</strong></td><td>12.3%</td><td>12.2%</td><td>12.5%</td><td>12.3%</td><td style="background:#d5f5e3;font-weight:bold;">12.1%</td></tr><tr><td><strong>Instant Noodles Pack</strong></td><td>13.3%</td><td>13.3%</td><td style="background:#d5f5e3;font-weight:bold;">13.0%</td><td>13.5%</td><td style="background:#d5f5e3;font-weight:bold;">13.0%</td></tr><tr><td><strong>Mango Juice 1L</strong></td><td style="background:#d5f5e3;font-weight:bold;">17.6%</td><td>17.8%</td><td>19.1%</td><td>20.1%</td><td>18.4%</td></tr></tbody>
+    </table>
+
+    <div class="method-box">
+        <h3 style="color:#2c3e50; margin-top:0;">What each method actually did</h3>
+        <h4 style="color:#f39c12">Bias-Corrected 3-Year</h4>
+        Used the last 6 months of 2025 (Jul–Dec) as a hidden holdout set to measure how much the baseline model over- or under-predicts on average, then applied an inverse correction factor to every future forecast.
+        <h4 style="color:#2980b9">Causal Regression</h4>
+        Builds a 6-variable regression model: [intercept, year, sin(month), cos(month), normalised_ad_spend, promotion_rate]. This lets the model directly attribute part of each month's demand to how much was spent on advertising and how aggressively promotions were run.
+        <h4 style="color:#8e44ad">Rolling Causal</h4>
+        Each month's forecast is generated, then the actual result is added to the training set before forecasting the next month. This means by June, the model has seen 5 additional real data points from 2026 and has corrected its trajectory accordingly.
+        <h4 style="color:#27ae60">Ensemble</h4>
+        Simple unweighted average of the three corrected models. Reduces the risk of any single model's systematic bias dominating the final number.
+    </div>
+
+    <script>
+    (function() {
+        new Chart(document.getElementById('chart_0').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ["Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026"],
+                datasets: [{"label": "Actual Sales", "data": [157.3, 164.0, 178.2, 190.0, 215.1, 202.9], "borderColor": "#e74c3c", "borderWidth": 3, "fill": false, "tension": 0.3, "pointRadius": 6, "pointStyle": "circle", "order": 0}, {"label": "3-Year Baseline (MAPE: 12.6%)", "data": [202.8, 189.7, 180.1, 176.5, 179.9, 189.3], "borderColor": "#95a5a6", "borderWidth": 2, "borderDash": [6, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 1}, {"label": "Bias-Corrected (MAPE: 12.7%)", "data": [204.3, 191.1, 181.4, 177.8, 181.2, 190.7], "borderColor": "#f39c12", "borderWidth": 2, "borderDash": [4, 2], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 2}, {"label": "Causal Regression (MAPE: 14.3%)", "data": [195.9, 169.3, 198.8, 163.6, 166.8, 182.7], "borderColor": "#2980b9", "borderWidth": 2, "borderDash": [8, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 3}, {"label": "Rolling Causal (MAPE: 13.2%)", "data": [195.9, 161.1, 192.3, 158.4, 167.4, 190.7], "borderColor": "#8e44ad", "borderWidth": 2, "borderDash": [3, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 4}, {"label": "Ensemble (All 3) (MAPE: 13.2%)", "data": [198.7, 173.9, 190.8, 166.6, 171.8, 188.0], "borderColor": "#27ae60", "borderWidth": 3, "borderDash": [], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 5}]
+            },
+            options: {
+                responsive:true, animation:false,
+                interaction: { mode:'index', intersect:false },
+                plugins: { legend: { display:true, position:'bottom', labels:{ boxWidth:18 } },
+                    tooltip: { callbacks: { label: ctx => ctx.parsed.y !== null ? ctx.dataset.label+': '+ctx.parsed.y.toFixed(1)+' u/day' : null } }
+                },
+                scales: {
+                    x: { title:{ display:true, text:'Month' } },
+                    y: { title:{ display:true, text:'Avg Daily Units Sold' } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('mape_0').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ["3-Year Baseline", "Bias-Corrected", "Causal Regression", "Rolling Causal", "Ensemble (All 3)"],
+                datasets: [{
+                    label: 'MAPE (%)',
+                    data: [12.6, 12.7, 14.3, 13.2, 13.2],
+                    backgroundColor: ["#95a5a6", "#f39c12", "#2980b9", "#8e44ad", "#27ae60"],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive:true, animation:false, indexAxis:'y',
+                plugins: { legend:{ display:false },
+                    tooltip: { callbacks: { label: ctx => ctx.parsed.x.toFixed(1)+'%' } }
+                },
+                scales: {
+                    x: { beginAtZero:true, title:{ display:true, text:'MAPE (%)' } },
+                    y: { ticks:{ font:{ size:10 } } }
+                }
+            }
+        });
+    })();
+    
+    (function() {
+        new Chart(document.getElementById('chart_1').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ["Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026"],
+                datasets: [{"label": "Actual Sales", "data": [119.7, 124.7, 137.2, 143.8, 159.7, 150.6], "borderColor": "#2980b9", "borderWidth": 3, "fill": false, "tension": 0.3, "pointRadius": 6, "pointStyle": "circle", "order": 0}, {"label": "3-Year Baseline (MAPE: 12.3%)", "data": [155.6, 144.9, 136.8, 133.4, 135.8, 143.2], "borderColor": "#95a5a6", "borderWidth": 2, "borderDash": [6, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 1}, {"label": "Bias-Corrected (MAPE: 12.2%)", "data": [156.6, 145.8, 137.7, 134.3, 136.7, 144.1], "borderColor": "#f39c12", "borderWidth": 2, "borderDash": [4, 2], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 2}, {"label": "Causal Regression (MAPE: 12.5%)", "data": [154.7, 148.2, 141.6, 134.0, 141.5, 142.2], "borderColor": "#2980b9", "borderWidth": 2, "borderDash": [8, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 3}, {"label": "Rolling Causal (MAPE: 12.3%)", "data": [154.7, 141.3, 134.4, 126.9, 138.5, 144.2], "borderColor": "#8e44ad", "borderWidth": 2, "borderDash": [3, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 4}, {"label": "Ensemble (All 3) (MAPE: 12.1%)", "data": [155.4, 145.1, 137.9, 131.7, 138.9, 143.5], "borderColor": "#27ae60", "borderWidth": 3, "borderDash": [], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 5}]
+            },
+            options: {
+                responsive:true, animation:false,
+                interaction: { mode:'index', intersect:false },
+                plugins: { legend: { display:true, position:'bottom', labels:{ boxWidth:18 } },
+                    tooltip: { callbacks: { label: ctx => ctx.parsed.y !== null ? ctx.dataset.label+': '+ctx.parsed.y.toFixed(1)+' u/day' : null } }
+                },
+                scales: {
+                    x: { title:{ display:true, text:'Month' } },
+                    y: { title:{ display:true, text:'Avg Daily Units Sold' } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('mape_1').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ["3-Year Baseline", "Bias-Corrected", "Causal Regression", "Rolling Causal", "Ensemble (All 3)"],
+                datasets: [{
+                    label: 'MAPE (%)',
+                    data: [12.3, 12.2, 12.5, 12.3, 12.1],
+                    backgroundColor: ["#95a5a6", "#f39c12", "#2980b9", "#8e44ad", "#27ae60"],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive:true, animation:false, indexAxis:'y',
+                plugins: { legend:{ display:false },
+                    tooltip: { callbacks: { label: ctx => ctx.parsed.x.toFixed(1)+'%' } }
+                },
+                scales: {
+                    x: { beginAtZero:true, title:{ display:true, text:'MAPE (%)' } },
+                    y: { ticks:{ font:{ size:10 } } }
+                }
+            }
+        });
+    })();
+    
+    (function() {
+        new Chart(document.getElementById('chart_2').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ["Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026"],
+                datasets: [{"label": "Actual Sales", "data": [139.4, 142.9, 156.6, 166.2, 185.1, 176.7], "borderColor": "#f39c12", "borderWidth": 3, "fill": false, "tension": 0.3, "pointRadius": 6, "pointStyle": "circle", "order": 0}, {"label": "3-Year Baseline (MAPE: 13.3%)", "data": [181.8, 168.6, 158.4, 153.7, 156.0, 164.5], "borderColor": "#95a5a6", "borderWidth": 2, "borderDash": [6, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 1}, {"label": "Bias-Corrected (MAPE: 13.3%)", "data": [182.6, 169.4, 159.1, 154.5, 156.7, 165.3], "borderColor": "#f39c12", "borderWidth": 2, "borderDash": [4, 2], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 2}, {"label": "Causal Regression (MAPE: 13.0%)", "data": [182.3, 168.0, 158.4, 157.5, 154.4, 165.1], "borderColor": "#2980b9", "borderWidth": 2, "borderDash": [8, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 3}, {"label": "Rolling Causal (MAPE: 13.5%)", "data": [182.3, 158.8, 148.4, 149.8, 150.4, 167.0], "borderColor": "#8e44ad", "borderWidth": 2, "borderDash": [3, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 4}, {"label": "Ensemble (All 3) (MAPE: 13.0%)", "data": [182.4, 165.4, 155.3, 153.9, 153.8, 165.8], "borderColor": "#27ae60", "borderWidth": 3, "borderDash": [], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 5}]
+            },
+            options: {
+                responsive:true, animation:false,
+                interaction: { mode:'index', intersect:false },
+                plugins: { legend: { display:true, position:'bottom', labels:{ boxWidth:18 } },
+                    tooltip: { callbacks: { label: ctx => ctx.parsed.y !== null ? ctx.dataset.label+': '+ctx.parsed.y.toFixed(1)+' u/day' : null } }
+                },
+                scales: {
+                    x: { title:{ display:true, text:'Month' } },
+                    y: { title:{ display:true, text:'Avg Daily Units Sold' } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('mape_2').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ["3-Year Baseline", "Bias-Corrected", "Causal Regression", "Rolling Causal", "Ensemble (All 3)"],
+                datasets: [{
+                    label: 'MAPE (%)',
+                    data: [13.3, 13.3, 13.0, 13.5, 13.0],
+                    backgroundColor: ["#95a5a6", "#f39c12", "#2980b9", "#8e44ad", "#27ae60"],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive:true, animation:false, indexAxis:'y',
+                plugins: { legend:{ display:false },
+                    tooltip: { callbacks: { label: ctx => ctx.parsed.x.toFixed(1)+'%' } }
+                },
+                scales: {
+                    x: { beginAtZero:true, title:{ display:true, text:'MAPE (%)' } },
+                    y: { ticks:{ font:{ size:10 } } }
+                }
+            }
+        });
+    })();
+    
+    (function() {
+        new Chart(document.getElementById('chart_3').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ["Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026"],
+                datasets: [{"label": "Actual Sales", "data": [98.3, 104.9, 117.2, 124.5, 142.5, 140.2], "borderColor": "#27ae60", "borderWidth": 3, "fill": false, "tension": 0.3, "pointRadius": 6, "pointStyle": "circle", "order": 0}, {"label": "3-Year Baseline (MAPE: 17.6%)", "data": [144.5, 129.7, 118.6, 114.3, 117.8, 128.3], "borderColor": "#95a5a6", "borderWidth": 2, "borderDash": [6, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 1}, {"label": "Bias-Corrected (MAPE: 17.8%)", "data": [145.9, 131.0, 119.8, 115.4, 119.0, 129.5], "borderColor": "#f39c12", "borderWidth": 2, "borderDash": [4, 2], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 2}, {"label": "Causal Regression (MAPE: 19.1%)", "data": [144.0, 133.7, 120.9, 109.1, 118.4, 129.0], "borderColor": "#2980b9", "borderWidth": 2, "borderDash": [8, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 3}, {"label": "Rolling Causal (MAPE: 20.1%)", "data": [144.0, 125.5, 109.2, 100.9, 112.8, 128.9], "borderColor": "#8e44ad", "borderWidth": 2, "borderDash": [3, 3], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 4}, {"label": "Ensemble (All 3) (MAPE: 18.4%)", "data": [144.6, 130.0, 116.6, 108.5, 116.7, 129.1], "borderColor": "#27ae60", "borderWidth": 3, "borderDash": [], "fill": false, "tension": 0.3, "pointRadius": 4, "order": 5}]
+            },
+            options: {
+                responsive:true, animation:false,
+                interaction: { mode:'index', intersect:false },
+                plugins: { legend: { display:true, position:'bottom', labels:{ boxWidth:18 } },
+                    tooltip: { callbacks: { label: ctx => ctx.parsed.y !== null ? ctx.dataset.label+': '+ctx.parsed.y.toFixed(1)+' u/day' : null } }
+                },
+                scales: {
+                    x: { title:{ display:true, text:'Month' } },
+                    y: { title:{ display:true, text:'Avg Daily Units Sold' } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('mape_3').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ["3-Year Baseline", "Bias-Corrected", "Causal Regression", "Rolling Causal", "Ensemble (All 3)"],
+                datasets: [{
+                    label: 'MAPE (%)',
+                    data: [17.6, 17.8, 19.1, 20.1, 18.4],
+                    backgroundColor: ["#95a5a6", "#f39c12", "#2980b9", "#8e44ad", "#27ae60"],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive:true, animation:false, indexAxis:'y',
+                plugins: { legend:{ display:false },
+                    tooltip: { callbacks: { label: ctx => ctx.parsed.x.toFixed(1)+'%' } }
+                },
+                scales: {
+                    x: { beginAtZero:true, title:{ display:true, text:'MAPE (%)' } },
+                    y: { ticks:{ font:{ size:10 } } }
+                }
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

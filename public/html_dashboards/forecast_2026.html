@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>2026 Demand Forecast (Separated)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background:#f8f9fa; color:#333; }
+        h2 { text-align: center; color: #2c3e50; }
+        .chart-box { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 85%; margin: 0 auto 40px auto; }
+        h3 { text-align: center; color: #2c3e50; margin-top: 0; }
+        .explanation { width: 85%; margin: 20px auto; background: #eaf3fb; border-left: 4px solid #2980b9; padding: 15px; border-radius: 4px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <h2>2026 Forecast: Expected Averages, Highs, and Lows</h2>
+    
+    <div class="explanation">
+        <strong>How to read these charts:</strong><br>
+        - <strong>Solid Line:</strong> Your actual monthly averages throughout 2025.<br>
+        - <strong>Dashed Line:</strong> The mathematical trend (Linear Regression) projecting the average for Q1 2026.<br>
+        - <strong>Shaded Band:</strong> The expected variance (Standard Deviation). Your sales will spike to the <strong>top</strong> of the band on promotion weekends, and drop to the <strong>bottom</strong> of the band on quiet weekdays.
+    </div>
+    
+    
+    <div class="chart-box">
+        <h3>Chips 100g</h3>
+        <canvas id="chart_0"></canvas>
+    </div>
+    
+    <div class="chart-box">
+        <h3>Butter Biscuits 200g</h3>
+        <canvas id="chart_1"></canvas>
+    </div>
+    
+    <div class="chart-box">
+        <h3>Instant Noodles Pack</h3>
+        <canvas id="chart_2"></canvas>
+    </div>
+    
+    <div class="chart-box">
+        <h3>Mango Juice 1L</h3>
+        <canvas id="chart_3"></canvas>
+    </div>
+    
+
+    <script>
+        
+    (function() {
+        new Chart(document.getElementById('chart_0').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ["Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026 (Est)", "Feb 2026 (Est)", "Mar 2026 (Est)"],
+                datasets: [
+                    {
+                        label: 'Expected Highs (Promo/Weekend)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 309.0428448555596, 296.844329750593, 305.71056512811873, 314.5768005056444],
+                        borderColor: 'rgba(0,0,0,0)',
+                        backgroundColor: 'rgba(231,76,60,0.15)',
+                        fill: '+1',
+                        pointRadius: 0,
+                        borderWidth: 0,
+                        order: 4
+                    },
+                    {
+                        label: 'Expected Lows (No Promo/Weekday)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 209.38726267132205, 197.18874756635543, 206.05498294388116, 214.92121832140685],
+                        borderColor: 'rgba(0,0,0,0)',
+                        backgroundColor: 'rgba(0,0,0,0)',
+                        fill: false,
+                        pointRadius: 0,
+                        borderWidth: 0,
+                        order: 5
+                    },
+                    {
+                        label: 'Actual Averages (2025)',
+                        data: [140.2688172043011, 149.14285714285714, 163.05376344086022, 172.63333333333333, 192.63440860215053, 186.3111111111111, 175.4516129032258, 188.41935483870967, 193.82222222222222, 218.27956989247312, 233.4, 259.21505376344084, null, null, null],
+                        borderColor: '#e74c3c',
+                        backgroundColor: '#e74c3c',
+                        borderWidth: 3,
+                        fill: false,
+                        tension: 0.1,
+                        order: 2
+                    },
+                    {
+                        label: 'Forecast Trend (2026)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 259.21505376344084, 247.01653865847422, 255.88277403599994, 264.74900941352564],
+                        borderColor: '#e74c3c',
+                        borderWidth: 3,
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0,
+                        order: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { 
+                        display: true, 
+                        position: 'top',
+                        labels: {
+                            filter: function(item) {
+                                return !item.text.includes('Highs') && !item.text.includes('Lows');
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) label += ': ';
+                                if (context.parsed.y !== null) {
+                                    label += Math.round(context.parsed.y) + ' units/day';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { title: { display: true, text: 'Average Daily Units Sold' } }
+                }
+            }
+        });
+    })();
+    
+    (function() {
+        new Chart(document.getElementById('chart_1').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ["Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026 (Est)", "Feb 2026 (Est)", "Mar 2026 (Est)"],
+                datasets: [
+                    {
+                        label: 'Expected Highs (Promo/Weekend)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 238.65582499540994, 227.79821665393064, 234.76558763420485, 241.73295861447906],
+                        borderColor: 'rgba(0,0,0,0)',
+                        backgroundColor: 'rgba(41,128,185,0.15)',
+                        fill: '+1',
+                        pointRadius: 0,
+                        borderWidth: 0,
+                        order: 4
+                    },
+                    {
+                        label: 'Expected Lows (No Promo/Weekday)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 162.67750833792337, 151.81989999644412, 158.78727097671828, 165.7546419569925],
+                        borderColor: 'rgba(0,0,0,0)',
+                        backgroundColor: 'rgba(0,0,0,0)',
+                        fill: false,
+                        pointRadius: 0,
+                        borderWidth: 0,
+                        order: 5
+                    },
+                    {
+                        label: 'Actual Averages (2025)',
+                        data: [106.96774193548387, 112.66666666666667, 125.03225806451613, 131.37777777777777, 145.31182795698925, 141.0222222222222, 133.27956989247312, 144.0215053763441, 147.9777777777778, 166.7741935483871, 179.15555555555557, 200.66666666666666, null, null, null],
+                        borderColor: '#2980b9',
+                        backgroundColor: '#2980b9',
+                        borderWidth: 3,
+                        fill: false,
+                        tension: 0.1,
+                        order: 2
+                    },
+                    {
+                        label: 'Forecast Trend (2026)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 200.66666666666666, 189.80905832518738, 196.77642930546156, 203.74380028573577],
+                        borderColor: '#2980b9',
+                        borderWidth: 3,
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0,
+                        order: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { 
+                        display: true, 
+                        position: 'top',
+                        labels: {
+                            filter: function(item) {
+                                return !item.text.includes('Highs') && !item.text.includes('Lows');
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) label += ': ';
+                                if (context.parsed.y !== null) {
+                                    label += Math.round(context.parsed.y) + ' units/day';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { title: { display: true, text: 'Average Daily Units Sold' } }
+                }
+            }
+        });
+    })();
+    
+    (function() {
+        new Chart(document.getElementById('chart_2').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ["Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026 (Est)", "Feb 2026 (Est)", "Mar 2026 (Est)"],
+                datasets: [
+                    {
+                        label: 'Expected Highs (Promo/Weekend)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 282.2770051359069, 268.3982482894081, 276.61493993109974, 284.83163157279137],
+                        borderColor: 'rgba(0,0,0,0)',
+                        backgroundColor: 'rgba(243,156,18,0.15)',
+                        fill: '+1',
+                        pointRadius: 0,
+                        borderWidth: 0,
+                        order: 4
+                    },
+                    {
+                        label: 'Expected Lows (No Promo/Weekday)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 188.3036400253834, 174.4248831788846, 182.64157482057627, 190.8582664622679],
+                        borderColor: 'rgba(0,0,0,0)',
+                        backgroundColor: 'rgba(0,0,0,0)',
+                        fill: false,
+                        pointRadius: 0,
+                        borderWidth: 0,
+                        order: 5
+                    },
+                    {
+                        label: 'Actual Averages (2025)',
+                        data: [125.51612903225806, 131.82142857142858, 143.7311827956989, 151.17777777777778, 168.50537634408602, 163.72222222222223, 154.40860215053763, 166.4731182795699, 170.92222222222222, 194.27956989247312, 210.1888888888889, 235.29032258064515, null, null, null],
+                        borderColor: '#f39c12',
+                        backgroundColor: '#f39c12',
+                        borderWidth: 3,
+                        fill: false,
+                        tension: 0.1,
+                        order: 2
+                    },
+                    {
+                        label: 'Forecast Trend (2026)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 235.29032258064515, 221.41156573414636, 229.62825737583802, 237.84494901752964],
+                        borderColor: '#f39c12',
+                        borderWidth: 3,
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0,
+                        order: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { 
+                        display: true, 
+                        position: 'top',
+                        labels: {
+                            filter: function(item) {
+                                return !item.text.includes('Highs') && !item.text.includes('Lows');
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) label += ': ';
+                                if (context.parsed.y !== null) {
+                                    label += Math.round(context.parsed.y) + ' units/day';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { title: { display: true, text: 'Average Daily Units Sold' } }
+                }
+            }
+        });
+    })();
+    
+    (function() {
+        new Chart(document.getElementById('chart_3').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ["Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026 (Est)", "Feb 2026 (Est)", "Mar 2026 (Est)"],
+                datasets: [
+                    {
+                        label: 'Expected Highs (Promo/Weekend)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 247.5572302679931, 238.23622994215415, 247.30445624989662, 256.37268255763905],
+                        borderColor: 'rgba(0,0,0,0)',
+                        backgroundColor: 'rgba(39,174,96,0.15)',
+                        fill: '+1',
+                        pointRadius: 0,
+                        borderWidth: 0,
+                        order: 4
+                    },
+                    {
+                        label: 'Expected Lows (No Promo/Weekday)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 158.70083424813592, 149.37983392229697, 158.44806023003943, 167.51628653778187],
+                        borderColor: 'rgba(0,0,0,0)',
+                        backgroundColor: 'rgba(0,0,0,0)',
+                        fill: false,
+                        pointRadius: 0,
+                        borderWidth: 0,
+                        order: 5
+                    },
+                    {
+                        label: 'Actual Averages (2025)',
+                        data: [88.0752688172043, 95.75, 107.41935483870968, 115.45555555555555, 129.8494623655914, 128.87777777777777, 123.12903225806451, 136.67741935483872, 143.16666666666666, 166.6451612903226, 180.2, 203.1290322580645, null, null, null],
+                        borderColor: '#27ae60',
+                        backgroundColor: '#27ae60',
+                        borderWidth: 3,
+                        fill: false,
+                        tension: 0.1,
+                        order: 2
+                    },
+                    {
+                        label: 'Forecast Trend (2026)',
+                        data: [null, null, null, null, null, null, null, null, null, null, null, 203.1290322580645, 193.80803193222556, 202.87625823996802, 211.94448454771046],
+                        borderColor: '#27ae60',
+                        borderWidth: 3,
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0,
+                        order: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { 
+                        display: true, 
+                        position: 'top',
+                        labels: {
+                            filter: function(item) {
+                                return !item.text.includes('Highs') && !item.text.includes('Lows');
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) label += ': ';
+                                if (context.parsed.y !== null) {
+                                    label += Math.round(context.parsed.y) + ' units/day';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { title: { display: true, text: 'Average Daily Units Sold' } }
+                }
+            }
+        });
+    })();
+    
+    </script>
+</body>
+</html>

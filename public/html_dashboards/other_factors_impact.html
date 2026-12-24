@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Impact of Other Factors on Sales</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background:#f8f9fa; color:#333; }
+        h1 { text-align: center; margin-bottom: 40px; }
+        .container { display: flex; flex-direction: column; align-items: center; gap: 40px; }
+        .chart-box { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 80%; }
+        h3 { text-align: center; color: #2c3e50; }
+        p.description { text-align: center; font-size: 0.9em; color: #7f8c8d; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Impact of Promotions, Weekends, and Timing on Sales</h1>
+
+    <div class="container">
+        <!-- Promo Chart -->
+        <div class="chart-box">
+            <h3>1. The Promotion Effect</h3>
+            <p class="description">Comparing average daily sales with vs. without active promotions.</p>
+            <canvas id="promoChart"></canvas>
+        </div>
+
+        <!-- Weekend Chart -->
+        <div class="chart-box">
+            <h3>2. The Weekend Effect</h3>
+            <p class="description">Comparing average daily sales on Weekends (Sat/Sun) vs. Weekdays (Mon-Fri).</p>
+            <canvas id="weekendChart"></canvas>
+        </div>
+        
+        <!-- Week-wise Chart -->
+        <div class="chart-box">
+            <h3>3. The Week-wise Effect (Momentum)</h3>
+            <p class="description">Average total daily units sold across the whole catalog, broken down by week of the month.</p>
+            <canvas id="weekChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // Promo Chart
+        new Chart(document.getElementById('promoChart'), {
+            type: 'bar',
+            data: {
+                labels: ["Chips 100g", "Butter Biscuits 200g", "Instant Noodles Pack", "Mango Juice 1L"],
+                datasets: [
+                    {
+                        label: 'With Promotion',
+                        data: [248.7948717948718, 188.4968152866242, 232.51898734177215, 186.19230769230768],
+                        backgroundColor: '#e74c3c'
+                    },
+                    {
+                        label: 'No Promotion',
+                        data: [179.81043663471777, 137.39765458422175, 157.3948772678762, 126.62193823216188],
+                        backgroundColor: '#bdc3c7'
+                    }
+                ]
+            },
+            options: { responsive: true }
+        });
+
+        // Weekend Chart
+        new Chart(document.getElementById('weekendChart'), {
+            type: 'bar',
+            data: {
+                labels: ["Chips 100g", "Butter Biscuits 200g", "Instant Noodles Pack", "Mango Juice 1L"],
+                datasets: [
+                    {
+                        label: 'Weekend',
+                        data: [206.85256410256412, 152.54807692307693, 182.78846153846155, 146.87179487179486],
+                        backgroundColor: '#3498db'
+                    },
+                    {
+                        label: 'Weekday',
+                        data: [182.77905491698596, 141.6066411238825, 162.43550446998722, 130.4214559386973],
+                        backgroundColor: '#bdc3c7'
+                    }
+                ]
+            },
+            options: { responsive: true }
+        });
+        
+        // Week Chart
+        new Chart(document.getElementById('weekChart'), {
+            type: 'bar',
+            data: {
+                labels: ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"],
+                datasets: [
+                    {
+                        label: 'Total Daily Units Sold',
+                        data: [1694.9166666666667, 1823.904761904762, 1994.2380952380952, 2118.940476190476, 1972.4137931034484],
+                        backgroundColor: '#9b59b6'
+                    }
+                ]
+            },
+            options: { 
+                responsive: true,
+                scales: { y: { beginAtZero: false, min: 1500 } }
+            }
+        });
+    </script>
+</body>
+</html>
